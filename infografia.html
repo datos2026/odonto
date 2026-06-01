@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODONTO — Infografía de la Aplicación</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #f0f4f0;
+            color: #2c3e2c;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .hero {
+            text-align: center;
+            padding: 3rem 2rem 2rem;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f1 100%);
+            border-radius: 20px;
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(90,154,110,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(90,154,110,0.06) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            color: #2c5e3c;
+            letter-spacing: -0.02em;
+            position: relative;
+        }
+        .hero p {
+            font-size: 1.15rem;
+            color: #5a6e5a;
+            margin-top: 0.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+            position: relative;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: #5a9a6e;
+            color: #fff;
+            border-radius: 999px;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        /* Grid layout */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        .grid-2 { grid-template-columns: 1fr 1fr; }
+        .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+        /* Cards */
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(44,62,44,0.06), 0 1px 2px rgba(44,62,44,0.04);
+            border: 1px solid rgba(44,62,44,0.08);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44,62,44,0.08), 0 2px 4px rgba(44,62,44,0.04);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid rgba(90,154,110,0.2);
+        }
+        .card-header .icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .card-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2c3e2c;
+        }
+        .card-body { font-size: 0.85rem; line-height: 1.6; color: #4a5e4a; }
+        .card-body ul { list-style: none; padding: 0; }
+        .card-body li {
+            padding: 0.3rem 0;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+        .card-body li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.7rem;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #b8d4b8;
+        }
+        .card-body li strong { color: #2c5e3c; }
+
+        /* Flow diagram */
+        .flow-section {
+            background: #fff;
+            border-radius: 14px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(44,62,44,0.06);
+            border: 1px solid rgba(44,62,44,0.08);
+            margin-bottom: 2rem;
+        }
+        .flow-section h2 {
+            font-size: 1.2rem;
+            color: #2c5e3c;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .flow-step {
+            background: #f6faf6;
+            border: 1px solid rgba(90,154,110,0.2);
+            border-radius: 10px;
+            padding: 0.8rem 1.2rem;
+            text-align: center;
+            min-width: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #2c5e3c;
+        }
+        .flow-step .step-icon { font-size: 1.3rem; display: block; margin-bottom: 0.25rem; }
+        .flow-arrow {
+            color: #8aaa8a;
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+        .flow-note {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #7a9e7a;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: #f6faf6;
+            border-radius: 8px;
+            border: 1px dashed rgba(90,154,110,0.2);
+        }
+
+        /* Stack / Architecture */
+        .stack-row {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .stack-item {
+            background: #fff;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(44,62,44,0.08);
+            min-width: 120px;
+            flex: 1;
+        }
+        .stack-item .stack-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #8aaa8a;
+            font-weight: 600;
+        }
+        .stack-item .stack-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2c3e2c;
+            margin-top: 0.25rem;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        /* Color helpers */
+        .icon-green { background: #e8f5e9; color: #3a7a4e; }
+        .icon-blue { background: #e3f0f7; color: #3a6a8a; }
+        .icon-gold { background: #fdf6e3; color: #8a7a3a; }
+        .icon-rose { background: #fce8ee; color: #8a4a5a; }
+        .icon-teal { background: #e0f2f1; color: #2a7a6a; }
+        .icon-purple { background: #ede7f6; color: #5a4a8a; }
+        .icon-orange { background: #fef3e0; color: #8a6a2a; }
+        .icon-gray { background: #f1f3f1; color: #5a6a5a; }
+
+        .tag {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #3a7a4e;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            margin-right: 0.2rem;
+        }
+        .tag-blue { background: #e3f0f7; color: #3a6a8a; }
+        .tag-gold { background: #fdf6e3; color: #8a7a3a; }
+
+        .badge-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-top: 0.5rem;
+        }
+
+        hr { border: none; border-top: 1px solid rgba(44,62,44,0.06); margin: 1.5rem 0; }
+
+        .footer {
+            text-align: center;
+            color: #8aaa8a;
+            font-size: 0.8rem;
+            margin-top: 3rem;
+            padding-bottom: 2rem;
+        }
+
+        @media (max-width: 860px) {
+            body { padding: 1rem; }
+            .hero h1 { font-size: 2rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .flow-step { min-width: 70px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- HERO -->
+        <div class="hero">
+            <span class="hero-badge">Sistema de Gestión Odontológica</span>
+            <h1>ODONTO</h1>
+            <p>Arquitectura multi-consultorio con aislamiento de datos, interfaz profesional, comandos de voz y experiencia responsive</p>
+        </div>
+
+        <!-- FLUJO DE ACCESO -->
+        <div class="flow-section">
+            <h2>Flujo de Ingreso al Sistema</h2>
+            <div class="flow-row">
+                <div class="flow-step"><span class="step-icon">🏢</span>Consultorio<br><small>ref + password</small></div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step"><span class="step-icon">🦷</span>Odontólogo<br><small>usuario + password</small></div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step"><span class="step-icon">📋</span>Dashboard<br><small>6 indicadores</small></div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step"><span class="step-icon">📂</span>Módulos<br><small>13 secciones</small></div>
+            </div>
+            <div class="flow-note">Login en 2 pasos &middot; Token JWT &middot; Datos aislados por consultorio y odontólogo</div>
+        </div>
+
+        <!-- ARQUITECTURA -->
+        <div class="grid grid-2" style="margin-bottom:1.5rem;">
+            <div class="card full-width" style="margin-bottom:0;">
+                <div class="card-header">
+                    <div class="icon icon-gray" style="font-size:1.2rem;">⚙</div>
+                    <h3>Stack Tecnológico</h3>
+                </div>
+                <div class="stack-row">
+                    <div class="stack-item"><div class="stack-label">Frontend</div><div class="stack-value">React + Vite</div></div>
+                    <div class="stack-item"><div class="stack-label">Backend</div><div class="stack-value">Flask + Python</div></div>
+                    <div class="stack-item"><div class="stack-label">ORM</div><div class="stack-value">SQLAlchemy</div></div>
+                    <div class="stack-item"><div class="stack-label">Base de Datos</div><div class="stack-value">SQLite</div></div>
+                    <div class="stack-item"><div class="stack-label">Autenticación</div><div class="stack-value">JWT / Token</div></div>
+                    <div class="stack-item"><div class="stack-label">Iconos</div><div class="stack-value">lucide-react</div></div>
+                    <div class="stack-item"><div class="stack-label">Voz</div><div class="stack-value">Web Speech API</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULOS PRINCIPALES -->
+        <div class="grid grid-3" style="margin-bottom:1.5rem;">
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-green">👥</div>
+                    <h3>Pacientes</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Número correlativo <strong>automático</strong></li>
+                        <li>Datos personales y contacto</li>
+                        <li>Historial clínico completo</li>
+                        <li><span class="tag">CRUD</span> <span class="tag tag-blue">Nivel 1</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-blue">📅</div>
+                    <h3>Turnos</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Agenda por odontólogo</li>
+                        <li>Asignación a paciente</li>
+                        <li>Vista diaria / semanal</li>
+                        <li><span class="tag">CRUD</span> <span class="tag tag-blue">Nivel 1</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-gold">💰</div>
+                    <h3>Pagos</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Registro de cobros</li>
+                        <li>Estado de cuenta por paciente</li>
+                        <li>Deuda pendiente tracking</li>
+                        <li><span class="tag">CRUD</span> <span class="tag tag-blue">Nivel 1</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-3" style="margin-bottom:1.5rem;">
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-teal">🦷</div>
+                    <h3>Trabajos + Odontograma</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Odontograma interactivo</li>
+                        <li>Selección de cara: Vestibular, Distal, Lingual, Mesial, Oclusal, Incisal</li>
+                        <li>Códigos desde <strong>catálogo de tratamientos</strong></li>
+                        <li>Tooltip con caras tratadas</li>
+                        <li><span class="tag">CRUD</span> <span class="tag tag-blue">Nivel 1</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-purple">📊</div>
+                    <h3>Tablas (Admin)</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>11 tablas del sistema</li>
+                        <li>Edición inline + eliminación</li>
+                        <li><strong>Bloqueo por nivel:</strong> Nivel 1 (básico) y Nivel 2 (admin)</li>
+                        <li>Pantalla de seguridad con password</li>
+                        <li><span class="tag">CRUD</span> <span class="tag tag-gold">Nivel 2</span></li>
+                    </ul>
+                    <div class="badge-area">
+                        <span class="tag">Piezas</span>
+                        <span class="tag">Catálogo</span>
+                        <span class="tag">Símbolos</span>
+                        <span class="tag">Aranceles</span>
+                        <span class="tag">Consultorios</span>
+                        <span class="tag">Odontólogos</span>
+                        <span class="tag">Configuración</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-orange">📸</div>
+                    <h3>Multimedia</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>Cámara en vivo</strong> con getUserMedia</li>
+                        <li>Captura de fotos (JPEG)</li>
+                        <li><strong>Grabación de video</strong> (WebM / MediaRecorder)</li>
+                        <li>Galería con miniaturas y preview</li>
+                        <li><strong>Carousel</strong> en vista Trabajos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-4" style="margin-bottom:1.5rem;">
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-blue">📈</div>
+                    <h3>Estadística</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>6 indicadores clave</li>
+                        <li>Dashboard ejecutivo</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-gold">📄</div>
+                    <h3>Reportes</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Listo para informes</li>
+                        <li>Pie de página personalizado</li>
+                        <li>Datos impositivos</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-teal">💰</div>
+                    <h3>Presupuesto</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Armado por paciente</li>
+                        <li>Items + importe + nota</li>
+                        <li>Total calculado</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon icon-rose">🎤</div>
+                    <h3>Comandos de Voz</h3>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>"Ir a pacientes / turnos / pagos / trabajos..."</li>
+                        <li>"Buscar Juan Pérez"</li>
+                        <li>"Nuevo paciente / turno"</li>
+                        <li>Toggle en Setup · indicador animado</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARACTERÍSTICAS TRANSVERSALES -->
+        <div class="flow-section">
+            <h2>Características Transversales</h2>
+            <div class="grid grid-2" style="margin-bottom:0;">
+                <div class="card" style="box-shadow:none;border:1px solid rgba(44,62,44,0.06);">
+                    <div class="card-header">
+                        <div class="icon icon-green">🔐</div>
+                        <h3>Multi-Tenant</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul>
+                            <li>Varios consultorios, cada uno con sus odontólogos</li>
+                            <li>Datos totalmente aislados por <strong>consultorio_id</strong> y <strong>odontologo_id</strong></li>
+                            <li>Referencias correlativas: "0001", "0001-01"</li>
+                            <li>Logo de consultorio personalizable</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card" style="box-shadow:none;border:1px solid rgba(44,62,44,0.06);">
+                    <div class="card-header">
+                        <div class="icon icon-purple">🎨</div>
+                        <h3>Diseño Profesional</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul>
+                            <li>Paleta <strong>verde pastel</strong> — atmósfera calmada</li>
+                            <li>Tipografía <strong>Inter</strong>, jerarquía de 4 niveles</li>
+                            <li>Sidebar compacto (170px) · logout en navbar</li>
+                            <li><strong>3 breakpoints:</strong> 1180px, 860px, 480px</li>
+                            <li>Mobile: sidebar horizontal con solo iconos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="grid grid-2">
+                <div class="card" style="box-shadow:none;border:1px solid rgba(44,62,44,0.06);">
+                    <div class="card-header">
+                        <div class="icon icon-teal">🗄️</div>
+                        <h3>Modelo de Datos</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul>
+                            <li><strong>Consultorio</strong> — datos fiscales, contacto, logo, password</li>
+                            <li><strong>Odontólogo</strong> — usuario, nivel, redes, FK a consultorio</li>
+                            <li><strong>Paciente</strong> — datos personales, número automático</li>
+                            <li><strong>Turno, Pago, Trabajo, Contacto</strong></li>
+                            <li><strong>Pieza, Catálogo, Símbolo, Arancel</strong> — tablas auxiliares</li>
+                            <li><strong>Multimedia</strong> — fotos y videos por paciente</li>
+                            <li><strong>Configuración</strong> — datos de pantalla y reportes</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card" style="box-shadow:none;border:1px solid rgba(44,62,44,0.06);">
+                    <div class="card-header">
+                        <div class="icon icon-gold">🔌</div>
+                        <h3>API REST (endpoints)</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul>
+                            <li><strong>Auth:</strong> register-clinic, register-dentist, login</li>
+                            <li><strong>CRUD:</strong> pacientes, turnos, pagos, trabajos</li>
+                            <li><strong>Tablas:</strong> piezas, catálogo, símbolos, aranceles</li>
+                            <li><strong>Multimedia:</strong> POST/GET/DELETE + GET /media/&lt;file&gt;</li>
+                            <li><strong>Logo:</strong> POST /consultorios/&lt;id&gt;/logo/</li>
+                            <li><strong>Scope multi-tenant:</strong> filtro automático por consultorio</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESUMEN VISUAL -->
+        <div class="card" style="background:linear-gradient(135deg,#f6faf6,#eef5ee);border:2px solid rgba(90,154,110,0.15);text-align:center;">
+            <div class="card-body" style="font-size:0.95rem;">
+                <strong>ODONTO</strong> — Una aplicación completa para la gestión diaria del consultorio odontológico.<br>
+                Acceso multi-consultorio · Odontograma interactivo · Multimedia con cámara · Comandos de voz · CRUD completo · Responsive
+            </div>
+        </div>
+
+        <div class="footer">
+            ODONTO — Modernización · Mayo 2026
+        </div>
+
+    </div>
+</body>
+</html>

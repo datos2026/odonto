@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODONTO - Informe de Base de Datos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.6; padding: 2rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: #0f3460; margin-bottom: 0.25rem; font-size: 2rem; }
+        .subtitle { text-align: center; color: #555; margin-bottom: 2rem; font-size: 1.1rem; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 1.5rem 2rem; margin-bottom: 1.5rem; }
+        .card h2 { color: #16213e; border-bottom: 2px solid #0f3460; padding-bottom: 0.5rem; margin-bottom: 1rem; font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card h2 .table-count { background: #0f3460; color: #fff; font-size: 0.7rem; padding: 0.1rem 0.5rem; border-radius: 999px; }
+        .card h2 .entity-name { font-weight: 400; font-size: 1rem; color: #555; }
+        .card h3 { color: #2c3e50; margin: 1.5rem 0 0.5rem; font-size: 1.05rem; }
+        .card p.desc { font-size: 0.9rem; color: #555; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
+        th { background: #0f3460; color: #fff; text-align: left; padding: 0.55rem 0.8rem; font-size: 0.82rem; position: sticky; top: 0; }
+        td { padding: 0.45rem 0.8rem; border-bottom: 1px solid #e8e8e8; vertical-align: top; }
+        tr:hover td { background: #f5f7fa; }
+        .code { font-family: 'Consolas', 'Courier New', monospace; background: #f1f3f5; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.8rem; color: #e83e8c; }
+        .type-badge { display: inline-block; background: #e8f0fe; color: #1a56db; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+        .fk-badge { display: inline-block; background: #fef3e8; color: #c47a2a; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+        .pk-badge { display: inline-block; background: #e8fef0; color: #1a7a3a; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+        .scope-badge { display: inline-block; background: #eef0ff; color: #4a4ac0; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+        .index-badge { display: inline-block; background: #f0eef8; color: #6a4a9a; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+        .footer { text-align: center; color: #888; font-size: 0.85rem; margin-top: 2rem; border-top: 1px solid #ddd; padding-top: 1rem; }
+        .summary { background: #e8f4fd; border-left: 4px solid #0f3460; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin-bottom: 1.5rem; }
+        .summary h3 { color: #0f3460; margin-bottom: 0.5rem; }
+        .summary ul { list-style: none; padding-left: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .summary li { background: #fff; border: 1px solid #d0e0f0; padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; }
+        .summary li .n { background: #0f3460; color: #fff; border-radius: 999px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; }
+        .legend { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; font-size: 0.8rem; }
+        .legend span { display: flex; align-items: center; gap: 0.3rem; }
+        .section-id { background: #f8f9fa; border-left: 3px solid #0f3460; padding: 0.75rem 1rem; margin: 0.75rem 0; border-radius: 0 6px 6px 0; }
+        .section-id .tag { font-weight: 700; color: #0f3460; font-size: 0.9rem; }
+        .nav { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 2px solid #0f3460; padding: 0.5rem 1rem; margin-bottom: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-wrap: wrap; gap: 0.3rem; }
+        .nav a { color: #0f3460; text-decoration: none; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.8rem; font-weight: 500; }
+        .nav a:hover { background: #e8f0fe; }
+        .nav .sep { color: #ccc; }
+        @media (max-width: 860px) {
+            body { padding: 1rem; }
+            .card { padding: 1rem; }
+            table { font-size: 0.75rem; }
+            th, td { padding: 0.35rem 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ODONTO — Informe de Base de Datos</h1>
+        <p class="subtitle">Esquema completo: tablas, campos, tipos, restricciones y proposito</p>
+
+        <div class="summary">
+            <h3>Resumen</h3>
+            <ul id="tableList"></ul>
+        </div>
+
+        <div class="nav" id="navLinks"></div>
+
+        <!-- ============================================================ -->
+        <!-- CONSULTORIO                                                    -->
+        <!-- ============================================================ -->
+        <div class="card" id="consultorio">
+            <h2><span class="pk-badge">1</span> Consultorio <span class="entity-name">— Datos del consultorio odontologico</span></h2>
+            <p class="desc">Entidad raiz del multi-tenant. Cada consultorio agrupa odontologos, pacientes y datos propios. <strong>Funcion:</strong> Representa un establecimiento dental con su informacion fiscal, contactos y credenciales de acceso.</p>
+            <table>
+                <thead><tr><th style="width:20px">#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del consultorio</td></tr>
+                    <tr><td>2</td><td><span class="code">referencia</span></td><td><span class="type-badge">String(20)</span></td><td><span class="pk-badge">UNIQUE</span> <span class="index-badge">INDEX</span></td><td>Codigo corto de referencia (ej. CON001), usado en login como identificador del consultorio</td></tr>
+                    <tr><td>3</td><td><span class="code">nombre</span></td><td><span class="type-badge">String(120)</span></td><td>NOT NULL</td><td>Nombre comercial del consultorio</td></tr>
+                    <tr><td>4</td><td><span class="code">direccion</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Direccion fisica del consultorio</td></tr>
+                    <tr><td>5</td><td><span class="code">localidad</span></td><td><span class="type-badge">String(80)</span></td><td>default ""</td><td>Ciudad o localidad</td></tr>
+                    <tr><td>6</td><td><span class="code">codigo_postal</span></td><td><span class="type-badge">String(20)</span></td><td>default ""</td><td>Codigo postal</td></tr>
+                    <tr><td>7</td><td><span class="code">provincia</span></td><td><span class="type-badge">String(80)</span></td><td>default ""</td><td>Provincia o estado</td></tr>
+                    <tr><td>8</td><td><span class="code">sucursal</span></td><td><span class="type-badge">String(80)</span></td><td>default ""</td><td>Nombre de la sucursal si aplica</td></tr>
+                    <tr><td>9</td><td><span class="code">telefono</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Numero de telefono de contacto</td></tr>
+                    <tr><td>10</td><td><span class="code">email</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Correo electronico del consultorio</td></tr>
+                    <tr><td>11</td><td><span class="code">cuil_cuit</span></td><td><span class="type-badge">String(20)</span></td><td>default ""</td><td>CUIL o CUIT del consultorio para facturacion</td></tr>
+                    <tr><td>12</td><td><span class="code">instagram</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Usuario de Instagram</td></tr>
+                    <tr><td>13</td><td><span class="code">x_twitter</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Usuario de X / Twitter</td></tr>
+                    <tr><td>14</td><td><span class="code">facebook</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Pagina de Facebook</td></tr>
+                    <tr><td>15</td><td><span class="code">tiktok</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Usuario de TikTok</td></tr>
+                    <tr><td>16</td><td><span class="code">password_hash</span></td><td><span class="type-badge">String(256)</span></td><td>NOT NULL</td><td>Hash de la contrasena de acceso del consultorio (SHA256)</td></tr>
+                    <tr><td>17</td><td><span class="code">activo</span></td><td><span class="type-badge">Boolean</span></td><td>default True</td><td>Indica si el consultorio esta activo en el sistema</td></tr>
+                    <tr><td>18</td><td><span class="code">logo</span></td><td><span class="type-badge">String(256)</span></td><td>default ""</td><td>URL o ruta del archivo de logo del consultorio (para personalizar la interfaz)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ODONTOLOGO                                                    -->
+        <!-- ============================================================ -->
+        <div class="card" id="odontologo">
+            <h2><span class="pk-badge">2</span> Odontologo <span class="entity-name">— Profesional dental del consultorio</span></h2>
+            <p class="desc">Cada consultorio tiene uno o mas odontologos. Es el segundo nivel del multi-tenant: los datos se filtran por <span class="code">odontologo_id</span>. <strong>Funcion:</strong> Representa al profesional que opera en el consultorio, con sus datos personales, credenciales y nivel de acceso.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del odontologo</td></tr>
+                    <tr><td>2</td><td><span class="code">referencia</span></td><td><span class="type-badge">String(20)</span></td><td><span class="pk-badge">UNIQUE</span> <span class="index-badge">INDEX</span></td><td>Codigo corto de referencia (ej. ODO001), usado en login como identificador del odontologo</td></tr>
+                    <tr><td>3</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Relacion con el consultorio al que pertenece (<span class="code">consultorio.id</span>)</td></tr>
+                    <tr><td>4</td><td><span class="code">nombre_usuario</span></td><td><span class="type-badge">String(60)</span></td><td><span class="pk-badge">UNIQUE</span> <span class="index-badge">INDEX</span></td><td>Nombre de usuario para el login</td></tr>
+                    <tr><td>5</td><td><span class="code">nombre</span></td><td><span class="type-badge">String(120)</span></td><td>NOT NULL</td><td>Nombre completo del odontologo</td></tr>
+                    <tr><td>6</td><td><span class="code">direccion</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Direccion particular del odontologo</td></tr>
+                    <tr><td>7</td><td><span class="code">localidad</span></td><td><span class="type-badge">String(80)</span></td><td>default ""</td><td>Ciudad o localidad</td></tr>
+                    <tr><td>8</td><td><span class="code">codigo_postal</span></td><td><span class="type-badge">String(20)</span></td><td>default ""</td><td>Codigo postal</td></tr>
+                    <tr><td>9</td><td><span class="code">provincia</span></td><td><span class="type-badge">String(80)</span></td><td>default ""</td><td>Provincia o estado</td></tr>
+                    <tr><td>10</td><td><span class="code">telefono</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Telefono de contacto</td></tr>
+                    <tr><td>11</td><td><span class="code">email</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Correo electronico</td></tr>
+                    <tr><td>12</td><td><span class="code">cuil_cuit</span></td><td><span class="type-badge">String(20)</span></td><td>default ""</td><td>CUIL o CUIT del odontologo</td></tr>
+                    <tr><td>13</td><td><span class="code">instagram</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Usuario de Instagram</td></tr>
+                    <tr><td>14</td><td><span class="code">x_twitter</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Usuario de X / Twitter</td></tr>
+                    <tr><td>15</td><td><span class="code">facebook</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Pagina de Facebook</td></tr>
+                    <tr><td>16</td><td><span class="code">tiktok</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Usuario de TikTok</td></tr>
+                    <tr><td>17</td><td><span class="code">password_hash</span></td><td><span class="type-badge">String(256)</span></td><td>NOT NULL</td><td>Hash de la contrasena de acceso (SHA256)</td></tr>
+                    <tr><td>18</td><td><span class="code">nivel</span></td><td><span class="type-badge">Integer</span></td><td>default 1</td><td>Nivel de acceso: <strong>1</strong> = administrador (CRUD completo), <strong>0</strong> = solo lectura</td></tr>
+                    <tr><td>19</td><td><span class="code">activo</span></td><td><span class="type-badge">Boolean</span></td><td>default True</td><td>Indica si el odontologo esta activo en el sistema</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- USER (superadmin legacy)                                      -->
+        <!-- ============================================================ -->
+        <div class="card" id="user">
+            <h2><span class="pk-badge">3</span> User <span class="entity-name">— Superadministrador (legacy)</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Tabla de usuarios superadministradores del sistema anterior. Se mantiene para compatibilidad con el login legacy. No esta vinculada al modelo multi-tenant actual.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del usuario</td></tr>
+                    <tr><td>2</td><td><span class="code">nombre</span></td><td><span class="type-badge">String(60)</span></td><td><span class="pk-badge">UNIQUE</span> <span class="index-badge">INDEX</span></td><td>Nombre de usuario para login</td></tr>
+                    <tr><td>3</td><td><span class="code">password_hash</span></td><td><span class="type-badge">String(256)</span></td><td>NOT NULL</td><td>Hash de contrasena</td></tr>
+                    <tr><td>4</td><td><span class="code">nivel</span></td><td><span class="type-badge">Integer</span></td><td>default 1</td><td>Nivel de acceso (1 = completo)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PATIENT                                                       -->
+        <!-- ============================================================ -->
+        <div class="card" id="patient">
+            <h2><span class="pk-badge">4</span> Patient <span class="entity-name">— Paciente del consultorio</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Registro central de pacientes. Contiene datos personales, demograficos, de cobertura medica y flags de estado. Es la entidad mas referenciada (turnos, pagos, trabajos, multimedia).</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del paciente</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio al que pertenece el paciente</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo responsable del paciente</td></tr>
+                    <tr><td>4</td><td><span class="code">legacy_number</span></td><td><span class="type-badge">Integer</span></td><td>default 0, <span class="index-badge">INDEX</span></td><td>Numero unico del paciente (se genera automaticamente al crear). Se usa como identificador visible y para evitar duplicados en restauracion</td></tr>
+                    <tr><td>5</td><td><span class="code">last_name</span></td><td><span class="type-badge">String(60)</span></td><td>default ""</td><td>Apellido del paciente</td></tr>
+                    <tr><td>6</td><td><span class="code">first_name</span></td><td><span class="type-badge">String(60)</span></td><td>default ""</td><td>Nombre del paciente</td></tr>
+                    <tr><td>7</td><td><span class="code">address</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Domicilio del paciente</td></tr>
+                    <tr><td>8</td><td><span class="code">phone</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Numero de telefono / celular</td></tr>
+                    <tr><td>9</td><td><span class="code">city</span></td><td><span class="type-badge">String(80)</span></td><td>default ""</td><td>Ciudad de residencia</td></tr>
+                    <tr><td>10</td><td><span class="code">postal_code</span></td><td><span class="type-badge">String(20)</span></td><td>default ""</td><td>Codigo postal</td></tr>
+                    <tr><td>11</td><td><span class="code">document_number</span></td><td><span class="type-badge">String(30)</span></td><td>default ""</td><td>Numero de documento de identidad</td></tr>
+                    <tr><td>12</td><td><span class="code">document_type</span></td><td><span class="type-badge">String(10)</span></td><td>default ""</td><td>Tipo de documento (DNI, LC, LE, Pasaporte, etc.)</td></tr>
+                    <tr><td>13</td><td><span class="code">sex</span></td><td><span class="type-badge">String(1)</span></td><td>default ""</td><td>Sexo: M / F</td></tr>
+                    <tr><td>14</td><td><span class="code">birth_date</span></td><td><span class="type-badge">Date</span></td><td>nullable</td><td>Fecha de nacimiento</td></tr>
+                    <tr><td>15</td><td><span class="code">health_insurance</span></td><td><span class="type-badge">String(60)</span></td><td>default ""</td><td>Nombre de la obra social / prepaga</td></tr>
+                    <tr><td>16</td><td><span class="code">insurance_number</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Numero de afiliado a la obra social</td></tr>
+                    <tr><td>17</td><td><span class="code">holder</span></td><td><span class="type-badge">String(1)</span></td><td>default ""</td><td>Indica si el paciente es el titular de la obra social: S / N</td></tr>
+                    <tr><td>18</td><td><span class="code">family_group</span></td><td><span class="type-badge">String(1)</span></td><td>default ""</td><td>Indica si pertenece a un grupo familiar: S / N</td></tr>
+                    <tr><td>19</td><td><span class="code">mutual_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> nullable</td><td>Relacion con la mutual del paciente (<span class="code">mutual.id</span>). Permite asociar una mutual registrada en la tabla Mutuales</td></tr>
+                    <tr><td>20</td><td><span class="code">is_historical</span></td><td><span class="type-badge">Boolean</span></td><td>default False, <span class="index-badge">INDEX</span></td><td>Marca si el paciente es historico (importado de sistema anterior)</td></tr>
+                    <tr><td>21</td><td><span class="code">mailing_list</span></td><td><span class="type-badge">Boolean</span></td><td>default False</td><td>Consentimiento para envio de comunicaciones</td></tr>
+                    <tr><td>22</td><td><span class="code">admission_date</span></td><td><span class="type-badge">Date</span></td><td>nullable</td><td>Fecha de ingreso / admision del paciente</td></tr>
+                    <tr><td>23</td><td><span class="code">notes</span></td><td><span class="type-badge">Text</span></td><td>default ""</td><td>Notas u observaciones generales del paciente</td></tr>
+                    <tr><td>24</td><td><span class="code">fecha_modificacion</span></td><td><span class="type-badge">DateTime</span></td><td>nullable</td><td>Fecha y hora de la ultima modificacion del registro</td></tr>
+                    <tr><td>25</td><td><span class="code">modificado</span></td><td><span class="type-badge">String(2)</span></td><td>default "NO"</td><td>Flag de modificacion: "NO" = no modificado, "SI" = fue modificado</td></tr>
+                    <tr><td>26</td><td><span class="code">borrado</span></td><td><span class="type-badge">String(2)</span></td><td>default "NO"</td><td>Flag de borrado logico: "NO" = activo, "SI" = eliminado (soft delete). Los listados GET filtran <span class="code">borrado != "SI"</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- APPOINTMENT                                                   -->
+        <!-- ============================================================ -->
+        <div class="card" id="appointment">
+            <h2><span class="pk-badge">5</span> Appointment <span class="entity-name">— Turnos / Citas</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Registro de turnos asignados a pacientes. Cada turno tiene fecha, hora y descripcion. Los recordatorios se procesan sobre esta tabla.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del turno</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio al que pertenece</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo responsable del turno</td></tr>
+                    <tr><td>4</td><td><span class="code">patient_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="index-badge">INDEX</span></td><td>Paciente que reserva el turno (<span class="code">patient.id</span>)</td></tr>
+                    <tr><td>5</td><td><span class="code">date</span></td><td><span class="type-badge">Date</span></td><td>NOT NULL, <span class="index-badge">INDEX</span></td><td>Fecha del turno</td></tr>
+                    <tr><td>6</td><td><span class="code">time</span></td><td><span class="type-badge">Numeric(5,2)</span></td><td>NOT NULL</td><td>Hora del turno en formato decimal (ej. 09.30 = 9:30 hs)</td></tr>
+                    <tr><td>7</td><td><span class="code">description</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Motivo o descripcion del turno</td></tr>
+                    <tr><td>8</td><td><span class="code">fecha_modificacion</span></td><td><span class="type-badge">DateTime</span></td><td>nullable</td><td>Fecha y hora de la ultima modificacion</td></tr>
+                    <tr><td>9</td><td><span class="code">modificado</span></td><td><span class="type-badge">String(2)</span></td><td>default "NO"</td><td>Flag de modificacion</td></tr>
+                    <tr><td>10</td><td><span class="code">borrado</span></td><td><span class="type-badge">String(2)</span></td><td>default "NO"</td><td>Flag de borrado logico</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PAYMENT                                                       -->
+        <!-- ============================================================ -->
+        <div class="card" id="payment">
+            <h2><span class="pk-badge">6</span> Payment <span class="entity-name">— Pagos de pacientes</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Registro de pagos y deudas de cada paciente. Permite hacer seguimiento del estado de cuenta, con montos abonados y montos adeudados.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del pago</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio al que pertenece</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo responsable</td></tr>
+                    <tr><td>4</td><td><span class="code">patient_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="index-badge">INDEX</span></td><td>Paciente asociado al pago (<span class="code">patient.id</span>)</td></tr>
+                    <tr><td>5</td><td><span class="code">date</span></td><td><span class="type-badge">Date</span></td><td>NOT NULL, <span class="index-badge">INDEX</span></td><td>Fecha del pago</td></tr>
+                    <tr><td>6</td><td><span class="code">payment_amount</span></td><td><span class="type-badge">Numeric(10,2)</span></td><td>default 0</td><td>Monto abonado en este pago</td></tr>
+                    <tr><td>7</td><td><span class="code">debt_amount</span></td><td><span class="type-badge">Numeric(10,2)</span></td><td>default 0</td><td>Monto pendiente / deuda restante despues del pago</td></tr>
+                    <tr><td>8</td><td><span class="code">note</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Nota u observacion sobre el pago</td></tr>
+                    <tr><td>9</td><td><span class="code">payment_type</span></td><td><span class="type-badge">String(10)</span></td><td>default ""</td><td>Tipo de pago: efectivo, tarjeta, transferencia, etc.</td></tr>
+                    <tr><td>10</td><td><span class="code">legacy_receipt_number</span></td><td><span class="type-badge">Integer</span></td><td>nullable</td><td>Numero de recibo / comprobante (sistema legacy)</td></tr>
+                    <tr><td>11</td><td><span class="code">fecha_modificacion</span></td><td><span class="type-badge">DateTime</span></td><td>nullable</td><td>Fecha y hora de la ultima modificacion</td></tr>
+                    <tr><td>12</td><td><span class="code">modificado</span></td><td><span class="type-badge">String(2)</span></td><td>default "NO"</td><td>Flag de modificacion</td></tr>
+                    <tr><td>13</td><td><span class="code">borrado</span></td><td><span class="type-badge">String(2)</span></td><td>default "NO"</td><td>Flag de borrado logico</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TOOTH                                                         -->
+        <!-- ============================================================ -->
+        <div class="card" id="tooth">
+            <h2><span class="pk-badge">7</span> Tooth <span class="entity-name">— Catalogo de piezas dentales</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Catalogo fijo de las 32 piezas dentales con su numeracion universal y posicion en el odontograma (fila y columna). Se usa como referencia para los tratamientos dentales.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico</td></tr>
+                    <tr><td>2</td><td><span class="code">number</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">UNIQUE</span></td><td>Numero de la pieza dental segun nomenclatura universal (1-32)</td></tr>
+                    <tr><td>3</td><td><span class="code">column</span></td><td><span class="type-badge">Integer</span></td><td>default 0</td><td>Posicion columna en el odontograma grafico</td></tr>
+                    <tr><td>4</td><td><span class="code">row</span></td><td><span class="type-badge">Integer</span></td><td>default 0</td><td>Posicion fila en el odontograma grafico</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TREATMENT                                                     -->
+        <!-- ============================================================ -->
+        <div class="card" id="treatment">
+            <h2><span class="pk-badge">8</span> Treatment <span class="entity-name">— Tratamientos odontologicos</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Registro de los tratamientos realizados a cada paciente, vinculados a una pieza dental especifica. Incluye el codigo del tratamiento, la superficie tratada, la fecha y notas.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del tratamiento</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio al que pertenece</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo que realizo el tratamiento</td></tr>
+                    <tr><td>4</td><td><span class="code">patient_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="index-badge">INDEX</span></td><td>Paciente tratado (<span class="code">patient.id</span>)</td></tr>
+                    <tr><td>5</td><td><span class="code">tooth_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> nullable</td><td>Pieza dental tratada (<span class="code">tooth.id</span>)</td></tr>
+                    <tr><td>6</td><td><span class="code">surface</span></td><td><span class="type-badge">String(10)</span></td><td>default ""</td><td>Superficie del diente tratada (M, D, O, V, L, MOD, etc.)</td></tr>
+                    <tr><td>7</td><td><span class="code">code</span></td><td><span class="type-badge">Integer</span></td><td>nullable</td><td>Codigo del tratamiento (referencia al catalogo de tratamientos)</td></tr>
+                    <tr><td>8</td><td><span class="code">treatment</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Nombre o descripcion corta del tratamiento</td></tr>
+                    <tr><td>9</td><td><span class="code">previous</span></td><td><span class="type-badge">Boolean</span></td><td>default False</td><td>Indica si es un tratamiento previo (existente antes de la migracion)</td></tr>
+                    <tr><td>10</td><td><span class="code">date</span></td><td><span class="type-badge">Date</span></td><td><span class="index-badge">INDEX</span></td><td>Fecha en que se realizo el tratamiento</td></tr>
+                    <tr><td>11</td><td><span class="code">row</span></td><td><span class="type-badge">Integer</span></td><td>default 0</td><td>Posicion fila en el odontograma (para renderizado visual)</td></tr>
+                    <tr><td>12</td><td><span class="code">column</span></td><td><span class="type-badge">Integer</span></td><td>default 0</td><td>Posicion columna en el odontograma</td></tr>
+                    <tr><td>13</td><td><span class="code">note</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Nota adicional sobre el tratamiento</td></tr>
+                    <tr><td>14</td><td><span class="code">fecha_modificacion</span></td><td><span class="type-badge">DateTime</span></td><td>nullable</td><td>Fecha y hora de la ultima modificacion</td></tr>
+                    <tr><td>15</td><td><span class="code">modificado</span></td><td><span class="type-badge">String(2)</span></td><td>default "NO"</td><td>Flag de modificacion</td></tr>
+                    <tr><td>16</td><td><span class="code">borrado</span></td><td><span class="type-badge">String(2)</span></td><td>default "NO"</td><td>Flag de borrado logico</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CONTACT                                                       -->
+        <!-- ============================================================ -->
+        <div class="card" id="contact">
+            <h2><span class="pk-badge">9</span> Contact <span class="entity-name">— Contactos / agenda</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Agenda de contactos externos (proveedores, laboratorios, colegas, etc.). No esta vinculada a pacientes ni a la operacion clinica directa.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del contacto</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio al que pertenece</td></tr>
+                    <tr><td>3</td><td><span class="code">legacy_key</span></td><td><span class="type-badge">String(20)</span></td><td>default "", <span class="index-badge">INDEX</span></td><td>Clave o identificador del contacto en el sistema legacy</td></tr>
+                    <tr><td>4</td><td><span class="code">name</span></td><td><span class="type-badge">String(120)</span></td><td>NOT NULL</td><td>Nombre del contacto</td></tr>
+                    <tr><td>5</td><td><span class="code">address</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Direccion del contacto</td></tr>
+                    <tr><td>6</td><td><span class="code">city</span></td><td><span class="type-badge">String(80)</span></td><td>default ""</td><td>Ciudad</td></tr>
+                    <tr><td>7</td><td><span class="code">province</span></td><td><span class="type-badge">String(80)</span></td><td>default ""</td><td>Provincia</td></tr>
+                    <tr><td>8</td><td><span class="code">postal_code</span></td><td><span class="type-badge">String(20)</span></td><td>default ""</td><td>Codigo postal</td></tr>
+                    <tr><td>9</td><td><span class="code">phone</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Telefono de contacto</td></tr>
+                    <tr><td>10</td><td><span class="code">date</span></td><td><span class="type-badge">Date</span></td><td>nullable</td><td>Fecha asociada al contacto</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TREATMENT CATALOG                                             -->
+        <!-- ============================================================ -->
+        <div class="card" id="treatment-catalog">
+            <h2><span class="pk-badge">10</span> TreatmentCatalog <span class="entity-name">— Catalogo de tratamientos</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Catalogo maestro de tipos de tratamientos odontologicos. Define los codigos, nombres, colores y simbolos que se usan en el odontograma y en los listados de tratamientos.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico</td></tr>
+                    <tr><td>2</td><td><span class="code">area</span></td><td><span class="type-badge">String(60)</span></td><td>default ""</td><td>Area odontologica (ej. Operatoria, Endodoncia, Cirugia, etc.)</td></tr>
+                    <tr><td>3</td><td><span class="code">name</span></td><td><span class="type-badge">String(120)</span></td><td>NOT NULL</td><td>Nombre del tratamiento (ej. Obturacion, Conducto, Extraccion)</td></tr>
+                    <tr><td>4</td><td><span class="code">code</span></td><td><span class="type-badge">String(20)</span></td><td>default ""</td><td>Codigo identificador del tratamiento</td></tr>
+                    <tr><td>5</td><td><span class="code">color</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Color hexadecimal para representar el tratamiento en el odontograma</td></tr>
+                    <tr><td>6</td><td><span class="code">symbol</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Simbolo o icono para representar el tratamiento en el odontograma</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CLINICAL SYMBOL                                               -->
+        <!-- ============================================================ -->
+        <div class="card" id="clinical-symbol">
+            <h2><span class="pk-badge">11</span> ClinicalSymbol <span class="entity-name">— Simbolos clinicos del odontograma</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Define simbolos y colores para representar situaciones clinicas en el odontograma (ej. corona, puente, implante, ausente, etc.).</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico</td></tr>
+                    <tr><td>2</td><td><span class="code">situation</span></td><td><span class="type-badge">String(120)</span></td><td>NOT NULL</td><td>Nombre de la situacion clinica (ej. Corona, Puente, Ausente)</td></tr>
+                    <tr><td>3</td><td><span class="code">color</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Color hexadecimal para la representacion visual</td></tr>
+                    <tr><td>4</td><td><span class="code">symbol</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Simbolo o icono descriptivo</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ARANCEL                                                       -->
+        <!-- ============================================================ -->
+        <div class="card" id="arancel">
+            <h2><span class="pk-badge">12</span> Arancel <span class="entity-name">— Aranceles / Honorarios</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Tabla de aranceles odontologicos con codigos, descripciones, importes y fechas de vigencia. Se usa como referencia para calcular costos de tratamientos.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico</td></tr>
+                    <tr><td>2</td><td><span class="code">codigo</span></td><td><span class="type-badge">String(20)</span></td><td><span class="pk-badge">UNIQUE</span></td><td>Codigo del arancel (ej. COD001)</td></tr>
+                    <tr><td>3</td><td><span class="code">descripcion</span></td><td><span class="type-badge">String(200)</span></td><td>NOT NULL</td><td>Descripcion del concepto arancelario</td></tr>
+                    <tr><td>4</td><td><span class="code">importe</span></td><td><span class="type-badge">Numeric(12,2)</span></td><td>NOT NULL</td><td>Importe / valor del arancel</td></tr>
+                    <tr><td>5</td><td><span class="code">fecha</span></td><td><span class="type-badge">Date</span></td><td>NOT NULL</td><td>Fecha de vigencia del arancel</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CONFIGURACION                                                 -->
+        <!-- ============================================================ -->
+        <div class="card" id="configuracion">
+            <h2><span class="pk-badge">13</span> Configuracion <span class="entity-name">— Configuracion del consultorio/odontologo</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Almacena la configuracion visual, de reportes y de recordatorios para cada par consultorio-odontologo. Es una extension directa de la entidad odontologo para parametros de la aplicacion.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio de la configuracion</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo de la configuracion</td></tr>
+                    <tr><td>4</td><td><span class="code">titulo_pantalla</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Titulo que se muestra en la pantalla principal</td></tr>
+                    <tr><td>5</td><td><span class="code">subtitulo_pantalla</span></td><td><span class="type-badge">String(200)</span></td><td>default ""</td><td>Subtitulo de la pantalla principal</td></tr>
+                    <tr><td>6</td><td><span class="code">pie_reporte</span></td><td><span class="type-badge">String(200)</span></td><td>default ""</td><td>Texto del pie de pagina en reportes</td></tr>
+                    <tr><td>7</td><td><span class="code">telefono_reporte</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Telefono que aparece en los reportes</td></tr>
+                    <tr><td>8</td><td><span class="code">email_reporte</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Email que aparece en los reportes</td></tr>
+                    <tr><td>9</td><td><span class="code">web_reporte</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Sitio web que aparece en los reportes</td></tr>
+                    <tr><td>10</td><td><span class="code">datos_impositivos</span></td><td><span class="type-badge">Text</span></td><td>default ""</td><td>Datos fiscales / impositivos para reportes</td></tr>
+                    <tr><td>11</td><td><span class="code">nota_adicional</span></td><td><span class="type-badge">Text</span></td><td>default ""</td><td>Nota adicional que se incluye en los reportes</td></tr>
+                    <tr><td>12</td><td><span class="code">activo</span></td><td><span class="type-badge">Boolean</span></td><td>default True</td><td>Indica si configuracion esta activa</td></tr>
+                    <tr><td style="border-top:2px solid #0f3460;">13</td><td style="border-top:2px solid #0f3460;"><span class="code">recordatorio_activo</span></td><td style="border-top:2px solid #0f3460;"><span class="type-badge">Boolean</span></td><td style="border-top:2px solid #0f3460;">default False</td><td style="border-top:2px solid #0f3460;">Master toggle del sistema de recordatorio de turnos</td></tr>
+                    <tr><td>14</td><td><span class="code">recordatorio_canal</span></td><td><span class="type-badge">String(10)</span></td><td>default "sms"</td><td>Canal de envio: "sms" o "email"</td></tr>
+                    <tr><td>15</td><td><span class="code">recordatorio_webhook_url</span></td><td><span class="type-badge">String(500)</span></td><td>default ""</td><td>URL del webhook externo para envio de recordatorios</td></tr>
+                    <tr><td>16</td><td><span class="code">recordatorio_webhook_secret</span></td><td><span class="type-badge">String(200)</span></td><td>default ""</td><td>Secreto compartido para verificar el origen de los callbacks del webhook</td></tr>
+                    <tr><td>17</td><td><span class="code">recordatorio_anticipacion_hs</span></td><td><span class="type-badge">Integer</span></td><td>default 24</td><td>Anticipacion del recordatorio en horas (24, 48 o 72)</td></tr>
+                    <tr><td>18</td><td><span class="code">recordatorio_permitir_domingos</span></td><td><span class="type-badge">Boolean</span></td><td>default False</td><td>Permite agendar turnos los dias domingo</td></tr>
+                    <tr><td>19</td><td><span class="code">recordatorio_mensaje_sms</span></td><td><span class="type-badge">Text</span></td><td>default ""</td><td>Plantilla del mensaje SMS con variables: fecha, hora, paciente, consultorio</td></tr>
+                    <tr><td>20</td><td><span class="code">recordatorio_mensaje_email</span></td><td><span class="type-badge">Text</span></td><td>default ""</td><td>Plantilla del mensaje Email con las mismas variables</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- MUTUAL                                                        -->
+        <!-- ============================================================ -->
+        <div class="card" id="mutual">
+            <h2><span class="pk-badge">14</span> Mutual <span class="entity-name">— Mutuales / Obras Sociales</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Registro de mutuales, obras sociales y prepagas con las que trabaja el odontologo. Cada paciente puede asociarse a una mutual mediante <span class="code">mutual_id</span>.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico de la mutual</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio al que pertenece</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo responsable</td></tr>
+                    <tr><td>4</td><td><span class="code">numero_id</span></td><td><span class="type-badge">Integer</span></td><td>default 0, <span class="index-badge">INDEX</span></td><td>Numero correlativo interno para la mutual (se genera automaticamente como maximo + 1)</td></tr>
+                    <tr><td>5</td><td><span class="code">numero_mutual</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Numero de registro externo de la mutual (opcional)</td></tr>
+                    <tr><td>6</td><td><span class="code">nombre</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Nombre de la mutual, obra social o prepaga</td></tr>
+                    <tr><td>7</td><td><span class="code">tipo</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Tipo de mutual (ej. Obra Social, Prepaga, Mutual)</td></tr>
+                    <tr><td>8</td><td><span class="code">direccion</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Direccion de la mutual</td></tr>
+                    <tr><td>9</td><td><span class="code">telefono</span></td><td><span class="type-badge">String(40)</span></td><td>default ""</td><td>Telefono de contacto de la mutual</td></tr>
+                    <tr><td>10</td><td><span class="code">correo</span></td><td><span class="type-badge">String(120)</span></td><td>default ""</td><td>Correo electronico de la mutual</td></tr>
+                    <tr><td>11</td><td><span class="code">activo</span></td><td><span class="type-badge">Boolean</span></td><td>default True</td><td>Indica si la mutual esta activa (las mutuales inactivas no aparecen en los dropdowns)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CHANGE LOG                                                    -->
+        <!-- ============================================================ -->
+        <div class="card" id="change-log">
+            <h2><span class="pk-badge">15</span> ChangeLog <span class="entity-name">— Auditoria de cambios</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Registro de auditoria que captura el estado anterior de cualquier registro antes de ser modificado o eliminado. Permite trazabilidad completa de cambios en pacientes, turnos, pagos y tratamientos.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del registro de auditoria</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio donde ocurrio el cambio</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo que realizo el cambio</td></tr>
+                    <tr><td>4</td><td><span class="code">table_name</span></td><td><span class="type-badge">String(40)</span></td><td>NOT NULL, <span class="index-badge">INDEX</span></td><td>Nombre de la tabla modificada (patients, appointments, payments, treatments)</td></tr>
+                    <tr><td>5</td><td><span class="code">record_id</span></td><td><span class="type-badge">Integer</span></td><td>NOT NULL, <span class="index-badge">INDEX</span></td><td>ID del registro modificado o eliminado</td></tr>
+                    <tr><td>6</td><td><span class="code">action</span></td><td><span class="type-badge">String(10)</span></td><td>NOT NULL</td><td>Tipo de accion: "modified" o "deleted"</td></tr>
+                    <tr><td>7</td><td><span class="code">previous_state</span></td><td><span class="type-badge">Text</span></td><td>nullable</td><td>Estado completo del registro antes del cambio, serializado como JSON</td></tr>
+                    <tr><td>8</td><td><span class="code">created_at</span></td><td><span class="type-badge">DateTime</span></td><td>default datetime.utcnow</td><td>Fecha y hora en que se registro el cambio</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- REMINDER LOG                                                  -->
+        <!-- ============================================================ -->
+        <div class="card" id="reminder-log">
+            <h2><span class="pk-badge">16</span> ReminderLog <span class="entity-name">— Registro de recordatorios enviados</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Bitacora de todos los recordatorios de turnos enviados via webhook. Almacena el estado del envio, las peticiones/respuestas del webhook y los callbacks de confirmacion/cancelacion.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del registro de recordatorio</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio del recordatorio</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo del recordatorio</td></tr>
+                    <tr><td>4</td><td><span class="code">appointment_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> NOT NULL</td><td>Turno al que corresponde el recordatorio (<span class="code">appointment.id</span>)</td></tr>
+                    <tr><td>5</td><td><span class="code">patient_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> NOT NULL</td><td>Paciente destinatario del recordatorio</td></tr>
+                    <tr><td>6</td><td><span class="code">canal</span></td><td><span class="type-badge">String(10)</span></td><td>default "sms"</td><td>Canal utilizado: "sms" o "email"</td></tr>
+                    <tr><td>7</td><td><span class="code">destinatario</span></td><td><span class="type-badge">String(200)</span></td><td>default ""</td><td>Direccion de destino: numero de telefono o direccion de email</td></tr>
+                    <tr><td>8</td><td><span class="code">estado</span></td><td><span class="type-badge">String(20)</span></td><td>default "pending"</td><td>Estado del recordatorio: pending / sent / confirmed / cancelled / failed</td></tr>
+                    <tr><td>9</td><td><span class="code">webhook_request</span></td><td><span class="type-badge">Text</span></td><td>nullable</td><td>Payload enviado al webhook (JSON serializado)</td></tr>
+                    <tr><td>10</td><td><span class="code">webhook_response</span></td><td><span class="type-badge">Text</span></td><td>nullable</td><td>Respuesta recibida del webhook (JSON serializado)</td></tr>
+                    <tr><td>11</td><td><span class="code">created_at</span></td><td><span class="type-badge">DateTime</span></td><td>default datetime.utcnow</td><td>Fecha y hora de creacion del recordatorio</td></tr>
+                    <tr><td>12</td><td><span class="code">responded_at</span></td><td><span class="type-badge">DateTime</span></td><td>nullable</td><td>Fecha y hora de la respuesta/confirmacion del callback</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- MULTIMEDIA                                                    -->
+        <!-- ============================================================ -->
+        <div class="card" id="multimedia">
+            <h2><span class="pk-badge">17</span> Multimedia <span class="entity-name">— Archivos multimedia de pacientes</span></h2>
+            <p class="desc"><strong>Funcion:</strong> Almacena referencias a fotos y videos asociados a pacientes. Se usa en la ficha del paciente y en el carousel de la seccion Trabajos para documentacion visual de tratamientos.</p>
+            <table>
+                <thead><tr><th>#</th><th>Campo</th><th style="width:120px">Tipo</th><th style="width:80px">Restricciones</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td><span class="code">id</span></td><td><span class="type-badge">Integer</span></td><td><span class="pk-badge">PK</span></td><td>Identificador unico del archivo multimedia</td></tr>
+                    <tr><td>2</td><td><span class="code">consultorio_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Consultorio al que pertenece</td></tr>
+                    <tr><td>3</td><td><span class="code">odontologo_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="scope-badge">SCOPE</span> <span class="index-badge">INDEX</span></td><td>Odontologo que subio el archivo</td></tr>
+                    <tr><td>4</td><td><span class="code">patient_id</span></td><td><span class="type-badge">Integer</span></td><td><span class="fk-badge">FK</span> <span class="index-badge">INDEX</span></td><td>Paciente asociado al archivo</td></tr>
+                    <tr><td>5</td><td><span class="code">type</span></td><td><span class="type-badge">String(10)</span></td><td>default "photo"</td><td>Tipo de multimedia: "photo" o "video"</td></tr>
+                    <tr><td>6</td><td><span class="code">url</span></td><td><span class="type-badge">String(256)</span></td><td>NOT NULL</td><td>Ruta o URL del archivo multimedia en el servidor</td></tr>
+                    <tr><td>7</td><td><span class="code">note</span></td><td><span class="type-badge">String(200)</span></td><td>default ""</td><td>Nota o descripcion del archivo</td></tr>
+                    <tr><td>8</td><td><span class="code">date</span></td><td><span class="type-badge">Date</span></td><td>NOT NULL</td><td>Fecha de captura o carga del archivo</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- RELACIONES                                                    -->
+        <!-- ============================================================ -->
+        <div class="card" id="relationships">
+            <h2>Relaciones entre tablas</h2>
+            <p class="desc">Diagrama de las claves foraneas que conectan las entidades del sistema.</p>
+            <table>
+                <thead><tr><th>Origen</th><th>Campo FK</th><th>Destino</th><th>Campo destino</th><th>Descripcion</th></tr></thead>
+                <tbody>
+                    <tr><td>Odontologo</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td><td>Un consultorio tiene muchos odontologos</td></tr>
+                    <tr><td>Patient</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td><td rowspan="11">Todas las entidades operacionales pertenecen a un consultorio y odontologo (multi-tenant)</td></tr>
+                    <tr><td>Patient</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Patient</td><td><span class="code">mutual_id</span></td><td>Mutual</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Appointment</td><td><span class="code">patient_id</span></td><td>Patient</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Appointment</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Appointment</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Payment</td><td><span class="code">patient_id</span></td><td>Patient</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Payment</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Payment</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Treatment</td><td><span class="code">patient_id</span></td><td>Patient</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Treatment</td><td><span class="code">tooth_id</span></td><td>Tooth</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Treatment</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td><td rowspan="19">Scope multi-tenant replicado en cada tabla operacional</td></tr>
+                    <tr><td>Treatment</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Contact</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Configuracion</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Configuracion</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Mutual</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Mutual</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>ChangeLog</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td></tr>
+                    <tr><td>ChangeLog</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>ReminderLog</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td></tr>
+                    <tr><td>ReminderLog</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>ReminderLog</td><td><span class="code">appointment_id</span></td><td>Appointment</td><td><span class="code">id</span></td></tr>
+                    <tr><td>ReminderLog</td><td><span class="code">patient_id</span></td><td>Patient</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Multimedia</td><td><span class="code">consultorio_id</span></td><td>Consultorio</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Multimedia</td><td><span class="code">odontologo_id</span></td><td>Odontologo</td><td><span class="code">id</span></td></tr>
+                    <tr><td>Multimedia</td><td><span class="code">patient_id</span></td><td>Patient</td><td><span class="code">id</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CONVENCIONES                                                  -->
+        <!-- ============================================================ -->
+        <div class="card" id="conventions">
+            <h2>Convenciones y diseno</h2>
+            <div class="section-id">
+                <p><span class="tag">Multi-tenant:</span> Toda tabla operacional incluye <span class="code">consultorio_id</span> + <span class="code">odontologo_id</span> como claves foraneas para aislar datos entre distintos establecimientos y profesionales. El middleware <span class="code">require_auth</span> inyecta estos valores automaticamente en cada request.</p>
+            </div>
+            <div class="section-id">
+                <p><span class="tag">Soft delete:</span> Las tablas Patient, Appointment, Payment y Treatment usan <span class="code">borrado = "SI"/"NO"</span> en lugar de eliminacion fisica. Todos los GET list filtran automaticamente <span class="code">borrado != "SI"</span>.</p>
+            </div>
+            <div class="section-id">
+                <p><span class="tag">Auditoria:</span> Cada modificacion via PUT o DELETE en las 4 tablas principales guarda el estado anterior completo en ChangeLog antes de aplicar el cambio.</p>
+            </div>
+            <div class="section-id">
+                <p><span class="tag">Numeracion automatica:</span> Los campos <span class="code">legacy_number</span> (Patient) y <span class="code">numero_id</span> (Mutual) se generan como <span class="code">maximo existente + 1</span> al crear un nuevo registro.</p>
+            </div>
+            <div class="section-id">
+                <p><span class="tag">Recordatorios:</span> El sistema de recordatorios usa webhooks externos. La URL y secreto se configuran por odontologo. Los callbacks permiten al servicio externo reportar confirmacion o cancelacion del turno.</p>
+            </div>
+            <div class="section-id">
+                <p><span class="tag">Motor de base de datos:</span> SQLite 3. Al ser multi-tenant sobre SQLite, el aislamiento se logra a nivel de aplicacion (consultorio_id / odontologo_id), no a nivel de base de datos.</p>
+            </div>
+        </div>
+
+        <p class="footer">ODONTO — Informe de Base de Datos — 17 tablas — Mayo 2026</p>
+    </div>
+
+    <script>
+        (function() {
+            var tables = [
+                { id: "consultorio",      name: "Consultorio",    n: 1 },
+                { id: "odontologo",       name: "Odontologo",     n: 2 },
+                { id: "user",             name: "User",           n: 3 },
+                { id: "patient",          name: "Patient",        n: 4 },
+                { id: "appointment",      name: "Appointment",    n: 5 },
+                { id: "payment",          name: "Payment",        n: 6 },
+                { id: "tooth",            name: "Tooth",          n: 7 },
+                { id: "treatment",        name: "Treatment",      n: 8 },
+                { id: "contact",          name: "Contact",        n: 9 },
+                { id: "treatment-catalog",name: "TreatmentCatalog",n: 10 },
+                { id: "clinical-symbol",  name: "ClinicalSymbol", n: 11 },
+                { id: "arancel",          name: "Arancel",        n: 12 },
+                { id: "configuracion",    name: "Configuracion",  n: 13 },
+                { id: "mutual",           name: "Mutual",         n: 14 },
+                { id: "change-log",       name: "ChangeLog",      n: 15 },
+                { id: "reminder-log",     name: "ReminderLog",    n: 16 },
+                { id: "multimedia",       name: "Multimedia",     n: 17 }
+            ];
+
+            // Nav links
+            var nav = document.getElementById("navLinks");
+            tables.forEach(function(t, i) {
+                var a = document.createElement("a");
+                a.href = "#" + t.id;
+                a.textContent = t.name + " (" + t.n + ")";
+                nav.appendChild(a);
+                if (i < tables.length - 1) {
+                    var s = document.createElement("span");
+                    s.className = "sep";
+                    s.textContent = " · ";
+                    nav.appendChild(s);
+                }
+            });
+
+            // Summary list
+            var ul = document.getElementById("tableList");
+            tables.forEach(function(t) {
+                var li = document.createElement("li");
+                li.innerHTML = '<span class="n">' + t.n + '</span> ' + t.name;
+                ul.appendChild(li);
+            });
+        })();
+    </script>
+</body>
+</html>

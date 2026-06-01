@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe - Aplicación Odontológica (app.py)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #333; line-height: 1.6; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; padding: 40px 30px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+        header h1 { font-size: 2em; margin-bottom: 8px; }
+        header p { font-size: 1.1em; opacity: 0.9; }
+        .card { background: white; border-radius: 10px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .card h2 { color: #1a73e8; border-bottom: 2px solid #e8eaed; padding-bottom: 10px; margin-bottom: 15px; font-size: 1.4em; }
+        .card h3 { color: #0d47a1; margin: 15px 0 8px; font-size: 1.1em; }
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .tech-item { background: #e8f0fe; padding: 15px; border-radius: 8px; text-align: center; }
+        .tech-item strong { display: block; color: #1a73e8; font-size: 1.1em; }
+        .tech-item span { font-size: 0.9em; color: #555; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #1a73e8; color: white; text-align: left; padding: 12px 15px; font-weight: 600; }
+        td { padding: 10px 15px; border-bottom: 1px solid #e8eaed; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        tr:hover { background: #e8f0fe; }
+        .method-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85em; color: white; }
+        .get { background: #28a745; }
+        .post { background: #007bff; }
+        .put { background: #ffc107; color: #333; }
+        .delete { background: #dc3545; }
+        .endpoint { font-family: 'Courier New', monospace; background: #f1f3f4; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        .flow-diagram { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 15px 0; text-align: center; font-family: monospace; font-size: 0.95em; white-space: pre; overflow-x: auto; }
+        ul { margin-left: 20px; margin-top: 10px; }
+        ul li { margin-bottom: 6px; }
+        .model-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 15px; }
+        .model-card { background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #1a73e8; }
+        .model-card h4 { color: #1a73e8; margin-bottom: 5px; }
+        .model-card p { font-size: 0.9em; color: #666; }
+        .config-table td:first-child { font-family: monospace; font-weight: bold; color: #1a73e8; }
+        footer { text-align: center; padding: 20px; color: #666; font-size: 0.9em; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Informe de Funcionamiento</h1>
+            <p>Aplicación de Gestión Odontológica - backend/app.py</p>
+        </header>
+
+        <div class="card">
+            <h2>1. Descripción General</h2>
+            <p>La aplicación <strong>app.py</strong> es un backend REST API desarrollado en <strong>Python</strong> utilizando el framework <strong>Flask</strong>. Está diseñado para gestionar una clínica odontológica, permitiendo administrar pacientes, citas, pagos, tratamientos, piezas dentales y contactos. Utiliza <strong>SQLAlchemy</strong> como ORM para la base de datos y expone endpoints JSON con soporte de paginación y CORS habilitado.</p>
+        </div>
+
+        <div class="card">
+            <h2>2. Tecnologías Utilizadas</h2>
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <strong>Python</strong>
+                    <span>Lenguaje principal</span>
+                </div>
+                <div class="tech-item">
+                    <strong>Flask</strong>
+                    <span>Framework web</span>
+                </div>
+                <div class="tech-item">
+                    <strong>Flask-CORS</strong>
+                    <span>Soporte CORS</span>
+                </div>
+                <div class="tech-item">
+                    <strong>SQLAlchemy</strong>
+                    <span>ORM de base de datos</span>
+                </div>
+                <div class="tech-item">
+                    <strong>SQLite</strong>
+                    <span>BD por defecto</span>
+                </div>
+                <div class="tech-item">
+                    <strong>Decimal</strong>
+                    <span>Precisión monetaria</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. Arquitectura</h2>
+            <h3>Patrón: Application Factory</h3>
+            <p>La aplicación utiliza el patrón <em>Application Factory</em> mediante la función <code>create_app()</code>, que configura Flask, inicializa la base de datos y registra todas las rutas. La instancia global <code>app</code> se crea al final del archivo.</p>
+            <div class="flow-diagram">
+┌─────────────────────────────────────────────┐
+│              create_app()                    │
+│  ┌───────────────────────────────────────┐  │
+│  │  Flask(__name__) + Config (ODONTO_*)  │  │
+│  │  + SQLAlchemy DB init                 │  │
+│  │  + CORS habilitado                    │  │
+│  │  + Registro de rutas /api/*           │  │
+│  │  + Comando CLI: init-db               │  │
+│  └───────────────────────────────────────┘  │
+└─────────────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────────┐
+│              Endpoints REST                  │
+│  /api/patients/     /api/appointments/       │
+│  /api/payments/     /api/treatments/         │
+│  /api/teeth/        /api/contacts/           │
+│  /api/health/       /api/patients/.../summary│
+└─────────────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────────┐
+│          Modelos (models.py)                 │
+│  Patient, Appointment, Payment,              │
+│  Treatment, Tooth, Contact                   │
+└─────────────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────────┐
+│          Base de Datos (SQLite)              │
+│         odonto.sqlite3                       │
+└─────────────────────────────────────────────┘
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>4. Configuración</h2>
+            <table class="config-table">
+                <tr><th>Parámetro</th><th>Descripción</th><th>Valor por defecto</th></tr>
+                <tr><td>ODONTO_* (prefijo)</td><td>Carga configuración desde variables de entorno con prefijo "ODONTO_"</td><td>-</td></tr>
+                <tr><td>SQLALCHEMY_DATABASE_URI</td><td>Conexión a la base de datos</td><td>sqlite:///odonto.sqlite3</td></tr>
+                <tr><td>SQLALCHEMY_TRACK_MODIFICATIONS</td><td>Deshabilita tracking de modificaciones</td><td>False</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>5. Modelos de Datos</h2>
+            <p>Los modelos se importan desde <code>models.py</code> y representan las entidades principales del sistema:</p>
+            <div class="model-list">
+                <div class="model-card">
+                    <h4>Patient</h4>
+                    <p>Datos personales, documento, seguro médico, fecha de admisión, notas y estado (histórico/activo).</p>
+                </div>
+                <div class="model-card">
+                    <h4>Appointment</h4>
+                    <p>Citas con fecha, hora (decimal), descripción y relación con paciente.</p>
+                </div>
+                <div class="model-card">
+                    <h4>Payment</h4>
+                    <p>Registros de pagos: monto pagado, monto adeudado, tipo de pago, nota y número de recibo.</p>
+                </div>
+                <div class="model-card">
+                    <h4>Treatment</h4>
+                    <p>Tratamientos dentales: código, descripción, pieza dental, superficie, posición (row/column), fecha.</p>
+                </div>
+                <div class="model-card">
+                    <h4>Tooth</h4>
+                    <p>Catálogo de piezas dentales con número, fila y columna para representación visual.</p>
+                </div>
+                <div class="model-card">
+                    <h4>Contact</h4>
+                    <p>Directorio de contactos: nombre, dirección, ciudad, provincia, teléfono, fecha.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>6. Endpoints de la API</h2>
+
+            <h3>6.1 Health Check</h3>
+            <table>
+                <tr><th>Método</th><th>Endpoint</th><th>Descripción</th></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/health</span></td><td>Verifica que el servidor esté funcionando. Retorna {"status": "ok"}</td></tr>
+            </table>
+
+            <h3>6.2 Pacientes (Patients)</h3>
+            <table>
+                <tr><th>Método</th><th>Endpoint</th><th>Descripción</th></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/patients/</span></td><td>Lista pacientes con búsqueda (search), filtro histórico y paginación</td></tr>
+                <tr><td><span class="method-badge post">POST</span></td><td><span class="endpoint">/api/patients/</span></td><td>Crea un nuevo paciente</td></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/patients/&lt;id&gt;/</span></td><td>Obtiene un paciente por ID</td></tr>
+                <tr><td><span class="method-badge put">PUT</span></td><td><span class="endpoint">/api/patients/&lt;id&gt;/</span></td><td>Actualiza un paciente existente</td></tr>
+                <tr><td><span class="method-badge delete">DELETE</span></td><td><span class="endpoint">/api/patients/&lt;id&gt;/</span></td><td>Archiva paciente (marca como histórico, no borra)</td></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/patients/&lt;id&gt;/summary/</span></td><td>Resumen completo: paciente + últimas 10 citas + 10 pagos + 20 tratamientos</td></tr>
+            </table>
+
+            <h3>6.3 Citas (Appointments)</h3>
+            <table>
+                <tr><th>Método</th><th>Endpoint</th><th>Descripción</th></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/appointments/</span></td><td>Lista citas filtrables por fecha y paciente, con paginación</td></tr>
+                <tr><td><span class="method-badge post">POST</span></td><td><span class="endpoint">/api/appointments/</span></td><td>Crea una nueva cita</td></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/appointments/&lt;id&gt;/</span></td><td>Obtiene una cita por ID</td></tr>
+                <tr><td><span class="method-badge put">PUT</span></td><td><span class="endpoint">/api/appointments/&lt;id&gt;/</span></td><td>Actualiza una cita existente</td></tr>
+                <tr><td><span class="method-badge delete">DELETE</span></td><td><span class="endpoint">/api/appointments/&lt;id&gt;/</span></td><td>Elimina una cita</td></tr>
+            </table>
+
+            <h3>6.4 Pagos (Payments)</h3>
+            <table>
+                <tr><th>Método</th><th>Endpoint</th><th>Descripción</th></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/payments/</span></td><td>Lista pagos filtrables por paciente, ordenados por fecha descendente</td></tr>
+                <tr><td><span class="method-badge post">POST</span></td><td><span class="endpoint">/api/payments/</span></td><td>Crea un nuevo pago</td></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/payments/&lt;id&gt;/</span></td><td>Obtiene un pago por ID</td></tr>
+                <tr><td><span class="method-badge put">PUT</span></td><td><span class="endpoint">/api/payments/&lt;id&gt;/</span></td><td>Actualiza un pago existente</td></tr>
+                <tr><td><span class="method-badge delete">DELETE</span></td><td><span class="endpoint">/api/payments/&lt;id&gt;/</span></td><td>Elimina un pago</td></tr>
+            </table>
+
+            <h3>6.5 Tratamientos (Treatments)</h3>
+            <table>
+                <tr><th>Método</th><th>Endpoint</th><th>Descripción</th></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/treatments/</span></td><td>Lista tratamientos filtrables por paciente</td></tr>
+                <tr><td><span class="method-badge post">POST</span></td><td><span class="endpoint">/api/treatments/</span></td><td>Crea un nuevo tratamiento</td></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/treatments/&lt;id&gt;/</span></td><td>Obtiene un tratamiento por ID</td></tr>
+                <tr><td><span class="method-badge put">PUT</span></td><td><span class="endpoint">/api/treatments/&lt;id&gt;/</span></td><td>Actualiza un tratamiento existente</td></tr>
+                <tr><td><span class="method-badge delete">DELETE</span></td><td><span class="endpoint">/api/treatments/&lt;id&gt;/</span></td><td>Elimina un tratamiento</td></tr>
+            </table>
+
+            <h3>6.6 Piezas Dentales (Teeth)</h3>
+            <table>
+                <tr><th>Método</th><th>Endpoint</th><th>Descripción</th></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/teeth/</span></td><td>Lista todas las piezas dentales ordenadas por número</td></tr>
+            </table>
+
+            <h3>6.7 Contactos (Contacts)</h3>
+            <table>
+                <tr><th>Método</th><th>Endpoint</th><th>Descripción</th></tr>
+                <tr><td><span class="method-badge get">GET</span></td><td><span class="endpoint">/api/contacts/</span></td><td>Lista contactos con búsqueda por nombre, teléfono o ciudad</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>7. Funciones Auxiliares</h2>
+            <table>
+                <tr><th>Función</th><th>Propósito</th></tr>
+                <tr><td><code>paginated(query, serializer)</code></td><td>Aplica paginación genérica a cualquier consulta. Parámetros: page (default 1), page_size (default 25, max 100)</td></tr>
+                <tr><td><code>date_value(value)</code></td><td>Convierte objetos date a formato ISO string</td></tr>
+                <tr><td><code>decimal_value(value)</code></td><td>Convierte Decimal a string, retorna "0.00" si es None</td></tr>
+                <tr><td><code>balance(patient)</code></td><td>Calcula el saldo pendiente del paciente (deuda total - pagos totales)</td></tr>
+                <tr><td><code>parse_date(value)</code></td><td>Parsa strings ISO a objetos date</td></tr>
+                <tr><td><code>parse_decimal(value, default)</code></td><td>Parsa valores a Decimal con manejo de errores</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>8. Funciones de Serialización (JSON)</h2>
+            <table>
+                <tr><th>Función</th><th>Entidad</th><th>Campos principales</th></tr>
+                <tr><td><code>patient_json()</code></td><td>Patient</td><td>id, nombre, documento, dirección, teléfono, seguro, balance, etc.</td></tr>
+                <tr><td><code>appointment_json()</code></td><td>Appointment</td><td>id, patient, patient_name, date, time, description</td></tr>
+                <tr><td><code>payment_json()</code></td><td>Payment</td><td>id, patient, patient_name, date, payment_amount, debt_amount, payment_type</td></tr>
+                <tr><td><code>treatment_json()</code></td><td>Treatment</td><td>id, patient, tooth, surface, code, treatment, date, row, column</td></tr>
+                <tr><td><code>tooth_json()</code></td><td>Tooth</td><td>id, number, column, row</td></tr>
+                <tr><td><code>contact_json()</code></td><td>Contact</td><td>id, name, address, city, province, phone, date</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>9. Funciones de Aplicación de Datos</h2>
+            <table>
+                <tr><th>Función</th><th>Propósito</th></tr>
+                <tr><td><code>apply_patient(patient, data)</code></td><td>Aplica campos de datos JSON a un objeto Patient, incluyendo parseo de fechas y normalización de strings</td></tr>
+                <tr><td><code>apply_appointment(appointment, data)</code></td><td>Aplica datos a Appointment, valida existencia del paciente</td></tr>
+                <tr><td><code>apply_payment(payment, data)</code></td><td>Aplica datos a Payment, valida paciente, parsea montos decimales</td></tr>
+                <tr><td><code>apply_treatment(treatment, data)</code></td><td>Aplica datos a Treatment, valida paciente y pieza dental (tooth)</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>10. Características Destacadas</h2>
+            <ul>
+                <li><strong>Búsqueda avanzada:</strong> Los pacientes se pueden buscar por apellido, nombre, documento o número legado (case-insensitive con ILIKE)</li>
+                <li><strong>Filtro histórico:</strong> Los pacientes no se eliminan, se marcan como "históricos" (soft delete)</li>
+                <li><strong>Paginación universal:</strong> Todos los endpoints de lista soportan paginación con parámetros <code>page</code> y <code>page_size</code></li>
+                <li><strong>Cálculo de balance:</strong> Cada paciente incluye su saldo calculado dinámicamente (deuda - pagos)</li>
+                <li><strong>Resumen de paciente:</strong> Endpoint dedicado que devuelve paciente + citas + pagos + tratamientos en una sola consulta</li>
+                <li><strong>Validación de relaciones:</strong> Al crear citas, pagos o tratamientos, se valida que el paciente (y pieza dental) existan</li>
+                <li><strong>Compatibilidad de campos:</strong> Acepta tanto "patient" como "patient_id" en los datos JSON</li>
+                <li><strong>Comando CLI:</strong> <code>flask init-db</code> para inicializar la base de datos</li>
+                <li><strong>Precisión decimal:</strong> Usa <code>Decimal</code> para montos monetarios, evitando errores de punto flotante</li>
+                <li><strong>CORS habilitado:</strong> Permite peticiones desde frontend en dominios diferentes</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>11. Formato de Respuesta Paginada</h2>
+            <p>Todos los endpoints de lista retornan un objeto con esta estructura:</p>
+            <pre style="background: #f1f3f4; padding: 15px; border-radius: 8px; margin-top: 10px; overflow-x: auto;">
+{
+    "count": 150,        // Total de registros
+    "results": [         // Array de resultados (máx page_size)
+        { ... },         // Objeto serializado
+        { ... }
+    ]
+}</pre>
+        </div>
+
+        <div class="card">
+            <h2>12. Ejemplo de Uso</h2>
+            <h3>Inicializar la base de datos:</h3>
+            <pre style="background: #f1f3f4; padding: 15px; border-radius: 8px; margin-top: 10px; overflow-x: auto;">
+export ODONTO_SQLALCHEMY_DATABASE_URI="sqlite:///odonto.sqlite3"
+flask init-db</pre>
+
+            <h3>Ejecutar el servidor:</h3>
+            <pre style="background: #f1f3f4; padding: 15px; border-radius: 8px; margin-top: 10px; overflow-x: auto;">
+flask run --host=0.0.0.0 --port=5000</pre>
+
+            <h3>Crear un paciente:</h3>
+            <pre style="background: #f1f3f4; padding: 15px; border-radius: 8px; margin-top: 10px; overflow-x: auto;">
+curl -X POST http://localhost:5000/api/patients/ \
+  -H "Content-Type: application/json" \
+  -d '{"first_name": "Juan", "last_name": "Pérez", "document_number": "12345678"}'</pre>
+
+            <h3>Buscar pacientes:</h3>
+            <pre style="background: #f1f3f4; padding: 15px; border-radius: 8px; margin-top: 10px; overflow-x: auto;">
+curl "http://localhost:5000/api/patients/?search=Pérez&page=1&page_size=10"</pre>
+        </div>
+
+        <footer>
+            <p>Informe generado automáticamente | Archivo: <code>D:\Pen_Negro\Casa_Milly\Roberto\CLIPPER5\ODONTO\backend\app.py</code></p>
+        </footer>
+    </div>
+</body>
+</html>

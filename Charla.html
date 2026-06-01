@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODONTO - Bitacora de Desarrollo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.6; padding: 2rem; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { text-align: center; color: #0f3460; margin-bottom: 0.25rem; font-size: 2rem; }
+        .subtitle { text-align: center; color: #555; margin-bottom: 2rem; font-size: 1.1rem; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 1.5rem 2rem; margin-bottom: 1.5rem; }
+        .card h2 { color: #16213e; border-bottom: 2px solid #0f3460; padding-bottom: 0.5rem; margin-bottom: 1rem; font-size: 1.3rem; }
+        .card h3 { color: #2c3e50; margin: 1rem 0 0.5rem; font-size: 1.05rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+        th { background: #0f3460; color: #fff; text-align: left; padding: 0.6rem 0.8rem; font-size: 0.85rem; }
+        td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #e8e8e8; font-size: 0.85rem; }
+        tr:hover td { background: #f5f7fa; }
+        .status { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+        .ok { background: #d4edda; color: #155724; }
+        .code { font-family: 'Consolas', 'Courier New', monospace; background: #f1f3f5; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.8rem; color: #e83e8c; }
+        .summary { background: #e8f4fd; border-left: 4px solid #0f3460; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; }
+        .summary h3 { color: #0f3460; margin-bottom: 0.5rem; }
+        .summary ul { list-style: disc; padding-left: 1.5rem; }
+        .summary li { margin-bottom: 0.3rem; }
+        .badge { display: inline-block; background: #0f3460; color: #fff; padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.8rem; margin-right: 0.25rem; }
+        .badge-green { background: #287067; }
+        .badge-orange { background: #c47a2a; }
+        .badge-red { background: #9b2f2f; }
+        .footer { text-align: center; color: #888; font-size: 0.85rem; margin-top: 2rem; }
+        .menu-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+        .menu-item { background: #e8f0e8; border: 1px solid #c8d8c8; border-radius: 6px; padding: 0.3rem 0.7rem; font-size: 0.85rem; font-weight: 500; }
+        .phase { background: #f8f9fa; border-left: 3px solid #0f3460; padding: 0.75rem 1rem; margin: 0.75rem 0; border-radius: 0 6px 6px 0; }
+        .phase-title { font-weight: 700; color: #0f3460; font-size: 0.95rem; margin-bottom: 0.3rem; }
+        .phase ul { padding-left: 1.2rem; }
+        .phase li { margin-bottom: 0.2rem; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ODONTO - Bitacora de Desarrollo</h1>
+        <p class="subtitle">Registro completo de modificaciones y funcionalidades implementadas</p>
+
+        <!-- FASE 1: MULTI-USUARIO -->
+        <div class="card">
+            <h2>Fase 1 — Arquitectura Multi-Usuario</h2>
+            <p style="font-size:0.9rem;color:#555;margin-bottom:1rem;">Varios consultorios con varios odontologos. Cada consultorio y odontologo ve sus pacientes, trabajos, estado de cuentas y odontogramas en forma separada.</p>
+
+            <div class="phase">
+                <div class="phase-title">Backend (models.py y app.py)</div>
+                <table>
+                    <thead><tr><th>Requisito</th><th>Estado</th><th>Ubicacion</th><th>Detalle</th></tr></thead>
+                    <tbody>
+                        <tr><td>Tabla Consultorio</td><td><span class="status ok">OK</span></td><td><span class="code">models.py:6-29</span></td><td>Campos: nombre, direccion, localidad, codigo_postal, provincia, sucursal, telefono, email, cuil_cuit, instagram, x_twitter, facebook, tiktok, password_hash, activo, <strong>logo</strong></td></tr>
+                        <tr><td>Tabla Odontologo</td><td><span class="status ok">OK</span></td><td><span class="code">models.py:32-57</span></td><td>Campos: nombre_usuario, nombre, direccion, localidad, codigo_postal, provincia, telefono, email, cuil_cuit, redes sociales, password_hash, nivel, activo, consultorio_id (FK)</td></tr>
+                        <tr><td>Tabla Multimedia</td><td><span class="status ok">OK</span></td><td><span class="code">models.py:214-228</span></td><td>Fotos y videos por paciente: type, url, note, date, FK a consultorio/odontologo/paciente</td></tr>
+                        <tr><td>Referencia correlativa</td><td><span class="status ok">OK</span></td><td><span class="code">app.py:47-61</span></td><td>Consultorios: "0001", "0002"... Odontologos: "0001-01", "0001-02"...</td></tr>
+                        <tr><td>Registro Consultorio</td><td><span class="status ok">OK</span></td><td><span class="code">app.py:120-159</span></td><td>POST /api/auth/register-clinic/ con logo opcional</td></tr>
+                        <tr><td>Registro Odontologo</td><td><span class="status ok">OK</span></td><td><span class="code">app.py:161-214</span></td><td>POST /api/auth/register-dentist/ exige consultorio_referencia</td></tr>
+                        <tr><td>Login 3 campos</td><td><span class="status ok">OK</span></td><td><span class="code">app.py:236-265</span></td><td>nombre_usuario + password + consultorio_referencia</td></tr>
+                        <tr><td>Scope multi-tenant</td><td><span class="status ok">OK</span></td><td><span class="code">app.py:80-87</span></td><td>scope_query() filtra por consultorio_id y odontologo_id segun nivel</td></tr>
+                        <tr><td>Upload logo</td><td><span class="status ok">OK</span></td><td><span class="code">app.py:340-358</span></td><td>POST /api/consultorios/&lt;id&gt;/logo/ + GET /api/logos/&lt;filename&gt;</td></tr>
+                        <tr><td>Upload multimedia</td><td><span class="status ok">OK</span></td><td><span class="code">app.py:750-795</span></td><td>POST /api/multimedia/ + GET /api/multimedia/ + DELETE + GET /api/media/</td></tr>
+                        <tr><td>Endpoint odontologos</td><td><span class="status ok">OK</span></td><td><span class="code">app.py:345-368</span></td><td>GET /api/odontologos/ filtrado por consultorio</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Frontend (main.jsx)</div>
+                <table>
+                    <thead><tr><th>Requisito</th><th>Estado</th><th>Ubicacion</th><th>Detalle</th></tr></thead>
+                    <tbody>
+                        <tr><td>Login en 2 pasos</td><td><span class="status ok">OK</span></td><td><span class="code">ClinicStep / UserStep</span></td><td>Paso 1: consultorio (ref+password). Paso 2: odontologo (usuario+password)</td></tr>
+                        <tr><td>Registro Consultorio</td><td><span class="status ok">OK</span></td><td><span class="code">RegisterClinicView</span></td><td>Formulario completo + campo para subir logo con preview</td></tr>
+                        <tr><td>Registro Odontologo</td><td><span class="status ok">OK</span></td><td><span class="code">RegisterDentistView</span></td><td>Formulario completo, muestra numero de consultorio vinculado</td></tr>
+                        <tr><td>Logo del consultorio</td><td><span class="status ok">OK</span></td><td><span class="code">UserStep</span></td><td>Muestra logo del consultorio en pantalla post-login de consultorio</td></tr>
+                        <tr><td>Reloj en tiempo real</td><td><span class="status ok">OK</span></td><td><span class="code">ClockDisplay</span></td><td>Esquina superior derecha en login y dentro de la app</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FASE 2: DISEÑO PROFESIONAL -->
+        <div class="card">
+            <h2>Fase 2 — Rediseño de Interfaz Profesional</h2>
+            <p style="font-size:0.9rem;color:#555;margin-bottom:1rem;">Tipografia sobria y elegante, tonos pastel verde claro, tarjetas bien demarcadas, atmosfera calma y pacifica.</p>
+
+            <div class="phase">
+                <div class="phase-title">Paleta de colores (CSS variables)</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><span class="badge badge-green">bg-base</span> #f6f8f6 — fondo con tinte verde casi imperceptible</li>
+                    <li><span class="badge badge-green">brand</span> #5a9a6e — verde suave para acciones y acentos</li>
+                    <li><span class="badge badge-green">fg-primary</span> #2c3e2c — texto principal, verde oscuro sobrio</li>
+                    <li><span class="badge badge-green">fg-secondary</span> #5a6e5a — texto secundario</li>
+                    <li><span class="badge badge-green">fg-tertiary</span> #8a9e8a — metadata y labels</li>
+                    <li><span class="badge badge-green">border</span> rgba(44,62,44,0.1) — bordes sutiles con alpha</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Principios de diseño aplicados</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>Subtle layering:</strong> superficies apenas diferentes, bordes con rgba de baja opacidad</li>
+                    <li><strong>Profundidad:</strong> sombras sutiles (0 1px 2px rgba) + bordes suaves</li>
+                    <li><strong>Tipografia:</strong> Inter, jerarquia de 4 niveles (primary/secondary/tertiary/muted)</li>
+                    <li><strong>Sidebar:</strong> mismo fondo que el canvas, separado solo por borde sutil</li>
+                    <li><strong>Login:</strong> gradiente verde pastel, tarjeta blanca con sombra suave</li>
+                    <li><strong>Inputs:</strong> fondo inset (ligeramente mas oscuro) que cambia al focus</li>
+                    <li><strong>Radius:</strong> escala consistente — sm(6px), md(10px), lg(14px)</li>
+                    <li><strong>Spacing:</strong> base 4px, multiplos consistentes</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Cambios de branding</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Eliminada toda referencia a "Casa Milly" del login, sidebar y app</li>
+                    <li>Pantalla de inicio muestra solo "ODONTO"</li>
+                    <li>Post-login de consultorio muestra nombre del consultorio + logo</li>
+                    <li>Nombre del odontologo centrado en la barra superior de la app</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 3: AJUSTES DE LAYOUT -->
+        <div class="card">
+            <h2>Fase 3 — Ajustes de Layout y Menu</h2>
+
+            <div class="phase">
+                <div class="phase-title">Sidebar compacto</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Ancho reducido de 220px a 170px</li>
+                    <li>Iconos de 18px a 16px, botones de 40px a 36px de alto</li>
+                    <li>Texto de 13.5px a 13px, padding reducido</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Logout reposicionado</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Movido del sidebar-footer (no visible) al nav como ultima opcion</li>
+                    <li>Estilo rojo sutil con borde superior separador</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Trabajos compacto</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Nueva clase <span class="code">workspace-compact</span> con tipografia reducida</li>
+                    <li>h1 de 24px a 20px, metricas mas chicas, padding menor</li>
+                    <li>Inputs de 38px a 32px, formulario con grid de 2 columnas</li>
+                    <li>Numero de diente movido debajo del diente en odontograma (no dentro)</li>
+                    <li>Titulos de filas acortados: "Sup. perm.", "Inf. perm.", "Sup. temp.", "Inf. temp."</li>
+                    <li>Metricas compactas: layout horizontal label-valor con altura reducida</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 4: FUNCIONALIDADES -->
+        <div class="card">
+            <h2>Fase 4 — Nuevas Funcionalidades</h2>
+
+            <div class="phase">
+                <div class="phase-title">Menu de navegacion actual</div>
+                <div class="menu-list">
+                    <span class="menu-item">Pacientes</span>
+                    <span class="menu-item">Turnos</span>
+                    <span class="menu-item">Pagos</span>
+                    <span class="menu-item">Trabajos</span>
+                    <span class="menu-item">Tablas</span>
+                    <span class="menu-item">Reportes</span>
+                    <span class="menu-item">Estadistica</span>
+                    <span class="menu-item">Multimedia</span>
+                    <span class="menu-item">Presupuesto</span>
+                    <span class="menu-item" style="color:#9b2f2f;border-color:#d4a0a0;">Salir</span>
+                </div>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Tablas (CRUD)</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Vista con panel lateral listando 11 tablas: Pacientes, Turnos, Pagos, Trabajos, Contactos, Piezas, Catalogo, Simbolos, Aranceles, Consultorios, Odontologos</li>
+                    <li>Tabla de datos con seleccion, edicion inline y eliminacion</li>
+                    <li>Backend: endpoint GET /api/odontologos/ agregado</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Reportes</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Vista placeholder lista para agregar informes imprimibles</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Estadistica (Dashboard)</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>6 stat-cards: Pacientes activos, Trabajos del mes, Cobros del mes, Deuda pendiente, Turnos hoy, Piezas con trabajo</li>
+                    <li>Lista para conectar con datos reales del backend</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Multimedia (Fotos/Videos)</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>Subida de archivos:</strong> seleccion de foto o video desde el dispositivo</li>
+                    <li><strong>Camara en tiempo real:</strong> boton "Camara" activa stream de video con <span class="code">getUserMedia</span> (camara trasera)</li>
+                    <li><strong>Captura de foto:</strong> toma frame del video y sube como JPEG</li>
+                    <li><strong>Grabacion de video:</strong> usa <span class="code">MediaRecorder</span> para grabar en formato WebM</li>
+                    <li><strong>Galeria:</strong> grid de miniaturas con preview y eliminacion</li>
+                    <li><strong>Backend:</strong> modelo Multimedia, endpoints POST/GET/DELETE, archivos en <span class="code">backend/uploads/media/</span></li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Presupuesto</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Armado de presupuestos por paciente</li>
+                    <li>Agregar items: trabajo + importe + nota</li>
+                    <li>Tabla de items con total calculado y opcion de eliminar</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 5: MEJORAS EN TRABAJOS -->
+        <div class="card">
+            <h2>Fase 5 — Mejoras en Vista de Trabajos</h2>
+
+            <div class="phase">
+                <div class="phase-title">Odontograma mejorado</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Numero de diente debajo del diente (no dentro), mas legible</li>
+                    <li>Badge con numero de trabajos tiene tooltip nativo mostrando las caras tratadas</li>
+                    <li>Badge se agranda al hover (r: 7 → 9)</li>
+                    <li>Dientes mas compactos (50px/40px), labels 9.5px</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Formulario de trabajo mejorado</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>Cara:</strong> input de texto reemplazado por dropdown con opciones: Vestibular, Distal, Lingual, Mesial, Oclusal, Incisal</li>
+                    <li><strong>Codigo:</strong> input numerico reemplazado por dropdown que carga codigos del catalogo de tratamientos (codigo + nombre)</li>
+                    <li>Observacion reducida a 2 filas, layout mas compacto</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Carousel de multimedia en Trabajos</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Al seleccionar paciente se cargan sus archivos multimedia ordenados por fecha (mas reciente primero)</li>
+                    <li>Panel con miniaturas horizontales scrolleables (80x60px)</li>
+                    <li>Imagen/video principal grande (max 240px alto) con navegacion por flechas</li>
+                    <li>Indicador de posicion "X / total"</li>
+                    <li>Fecha y nota debajo de la imagen/video principal</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 6: RESPONSIVE -->
+        <div class="card">
+            <h2>Fase 6 — Responsive (Mobile)</h2>
+
+            <div class="phase">
+                <div class="phase-title">Breakpoints implementados</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>1180px:</strong> Layouts ajustados para tablets, tablas con scroll horizontal</li>
+                    <li><strong>860px:</strong> Mobile — sidebar horizontal con solo iconos, layouts en columna unica, listas con altura reducida (240px)</li>
+                    <li><strong>480px:</strong> Pantallas pequenas — metricas en fila horizontal, padding minimo, formularios en una columna</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Adaptaciones mobile</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Sidebar se convierte en barra horizontal sticky con iconos (sin texto)</li>
+                    <li>Topbar con nombre del odontologo centrado y reloj a la derecha</li>
+                    <li>Todos los layouts de paneles pasan a columna unica</li>
+                    <li>Tablas de Tablas con scroll horizontal</li>
+                    <li>Login y registro adaptados a ancho completo</li>
+                    <li>Odontograma con dientes mas pequenos en mobile</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 7: CRUD COMPLETO Y CONFIGURACION -->
+        <div class="card">
+            <h2>Fase 7 — CRUD Completo y Tabla Configuracion</h2>
+
+            <div class="phase">
+                <div class="phase-title">Tabla Configuracion (nueva)</div>
+                <table>
+                    <thead><tr><th>Campo</th><th>Tipo</th><th>Detalle</th></tr></thead>
+                    <tbody>
+                        <tr><td>titulo_pantalla</td><td>VARCHAR(120)</td><td>Titulo mostrado en pantalla</td></tr>
+                        <tr><td>subtitulo_pantalla</td><td>VARCHAR(200)</td><td>Subtitulo en pantalla</td></tr>
+                        <tr><td>pie_reporte</td><td>VARCHAR(200)</td><td>Pie de pagina en reportes</td></tr>
+                        <tr><td>telefono_reporte</td><td>VARCHAR(40)</td><td>Telefono en reportes</td></tr>
+                        <tr><td>email_reporte</td><td>VARCHAR(120)</td><td>Email en reportes</td></tr>
+                        <tr><td>web_reporte</td><td>VARCHAR(120)</td><td>Web en reportes</td></tr>
+                        <tr><td>datos_impositivos</td><td>TEXT</td><td>Datos impositivos del consultorio/odontologo</td></tr>
+                        <tr><td>nota_adicional</td><td>TEXT</td><td>Nota adicional en reportes</td></tr>
+                        <tr><td>consultorio_id</td><td>FK</td><td>Vinculo al consultorio</td></tr>
+                        <tr><td>odontologo_id</td><td>FK</td><td>Vinculo al odontologo</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">CRUD completo para todas las tablas</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>Aranceles:</strong> POST, PUT, DELETE agregados (antes solo GET)</li>
+                    <li><strong>Catalogo:</strong> POST, PUT, DELETE agregados (antes solo GET)</li>
+                    <li><strong>Simbolos:</strong> POST, PUT, DELETE agregados (antes solo GET)</li>
+                    <li><strong>Piezas:</strong> POST, PUT, DELETE agregados (antes solo GET)</li>
+                    <li><strong>Odontologos:</strong> POST, PUT, DELETE agregados (antes solo GET)</li>
+                    <li><strong>Configuracion:</strong> CRUD completo (GET, POST, PUT, DELETE)</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Proteccion por nivel de acceso</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>Tablas basicas (nivel 1):</strong> Pacientes, Turnos, Pagos, Trabajos, Contactos, Configuracion</li>
+                    <li><strong>Tablas admin (nivel 2):</strong> Piezas, Catalogo, Simbolos, Aranceles, Consultorios, Odontologos</li>
+                    <li><strong>Lock de acceso:</strong> Pantalla de bloqueo con password al entrar a Tablas</li>
+                    <li><strong>Badge de lock:</strong> Icono en tablas que requieren nivel superior</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Vista Tablas redisenada</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Pantalla de bloqueo elegante con campo de password</li>
+                    <li>Labels legibles para cada campo (no nombres tecnicos)</li>
+                    <li>Campos booleanos como checkboxes, textos largos como textarea</li>
+                    <li>Boton de bloquear/desbloquear en la topbar</li>
+                    <li>Formulario con hasta 10 campos editables</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 8: COMANDOS DE VOZ -->
+        <div class="card">
+            <h2>Fase 8 — Comandos de Voz (Setup)</h2>
+
+            <div class="phase">
+                <div class="phase-title">Nueva seccion Setup en el menu</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Boton "Setup" agregado al sidebar con icono <span class="code">Settings</span></li>
+                    <li>Toggle elegante para activar/desactivar comandos de voz</li>
+                    <li>Estado persistente en <span class="code">localStorage</span> (clave <span class="code">odonto_voice</span>)</li>
+                    <li>Indicador de ultimo comando reconocido</li>
+                    <li>Tabla de comandos disponibles con ejemplos</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Hook useVoiceCommands</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Web Speech API nativa (<span class="code">SpeechRecognition</span> / <span class="code">webkitSpeechRecognition</span>)</li>
+                    <li>Idioma: español (es-ES)</li>
+                    <li>Modo continuo: escucha constantemente mientras esta activo</li>
+                    <li>Sin dependencias externas, sin cambios en el backend</li>
+                    <li>Comunicacion via <span class="code">CustomEvent</span> (odonto-navigate, odonto-search)</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Comandos de voz disponibles</div>
+                <table>
+                    <thead><tr><th>Comando</th><th>Accion</th></tr></thead>
+                    <tbody>
+                        <tr><td>"Ir a pacientes"</td><td>Navega a Pacientes</td></tr>
+                        <tr><td>"Ir a turnos"</td><td>Navega a Turnos</td></tr>
+                        <tr><td>"Ir a pagos"</td><td>Navega a Pagos</td></tr>
+                        <tr><td>"Ir a trabajos"</td><td>Navega a Trabajos</td></tr>
+                        <tr><td>"Ir a tablas"</td><td>Navega a Tablas</td></tr>
+                        <tr><td>"Ir a reportes"</td><td>Navega a Reportes</td></tr>
+                        <tr><td>"Ir a estadistica"</td><td>Navega a Estadistica</td></tr>
+                        <tr><td>"Ir a multimedia"</td><td>Navega a Multimedia</td></tr>
+                        <tr><td>"Ir a presupuesto"</td><td>Navega a Presupuesto</td></tr>
+                        <tr><td>"Ir a setup"</td><td>Navega a Setup</td></tr>
+                        <tr><td>"Buscar Juan Perez"</td><td>Busca paciente por nombre</td></tr>
+                        <tr><td>"Nuevo paciente"</td><td>Ir a Pacientes</td></tr>
+                        <tr><td>"Nuevo turno"</td><td>Ir a Turnos</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Indicador visual</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Icono <span class="code">Mic</span> animado en la topbar cuando la voz esta activa</li>
+                    <li>Animacion pulse con color verde de la marca</li>
+                    <li>Estado visible: "Escuchando..." o "Inactivo"</li>
+                    <li>Deteccion automatica de soporte del navegador (Chrome, Edge, Safari)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 9: MEJORAS DE USABILIDAD -->
+        <div class="card">
+            <h2>Fase 9 — Mejoras de Usabilidad</h2>
+
+            <div class="phase">
+                <div class="phase-title">Numero de paciente automatico</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Campo Numero en nuevo paciente se genera automaticamente (maximo existente + 1)</li>
+                    <li>Campo deshabilitado (solo lectura) para evitar edicion manual</li>
+                    <li>Funcion <span class="code">nextLegacyNumber(patients)</span> calcula el siguiente numero</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 10: IDENTIDAD VISUAL E INFOGRAFIA -->
+        <div class="card">
+            <h2>Fase 10 — Identidad Visual e Infografia</h2>
+
+            <div class="phase">
+                <div class="phase-title">Logo de la aplicacion (logo.png)</div>
+                <table>
+                    <thead><tr><th>Elemento</th><th>Descripcion</th></tr></thead>
+                    <tbody>
+                        <tr><td>Circulo exterior</td><td>Verde oscuro (#2c5e3c), 512x512px</td></tr>
+                        <tr><td>Circulo interior</td><td>Verde marca (#5a9a6e), 4px mas pequeno</td></tr>
+                        <tr><td>Diente central</td><td>Blanco, estilizado con dos raices</td></tr>
+                        <tr><td>Cruz verde</td><td>Simbolo odontologico universal dentro del diente</td></tr>
+                        <tr><td>Texto "ODONTO"</td><td>Negrita, verde oscuro, sobre pill blanco</td></tr>
+                        <tr><td>Subtitulo</td><td>"odontologia" en verde suave debajo</td></tr>
+                        <tr><td>Fondo</td><td>Transparente (RGBA) para usar en la app</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Variante sin circulo</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><span class="code">logo-sin-fondo.png</span> — solo diente + cruz + texto, sin circulo verde</li>
+                    <li>Ideal para superponer sobre superficies de cualquier color</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Integracion en la app</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Logo copiado a <span class="code">frontend/public/logo.png</span> (servido como <span class="code">/logo.png</span>)</li>
+                    <li>Agregado en la <strong>topbar</strong> a la izquierda, antes del nombre del odontologo y del reloj</li>
+                    <li>Alto de 30px para no incomodar en la linea superior</li>
+                    <li>Favicon de la pestana configurado en <span class="code">index.html</span></li>
+                    <li>Topbar ajustada a <span class="code">justify-content: space-between</span> para distribuir logo a izquierda y reloj a derecha</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Infografia del sistema</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><span class="code">infografia.html</span> — documento visual que describe todo el funcionamiento de ODONTO</li>
+                    <li>Flujo de ingreso (consultorio → odontologo → dashboard → modulos)</li>
+                    <li>Stack tecnologico: React+Vite, Flask+SQLAlchemy, SQLite, JWT, lucide-react, Web Speech API</li>
+                    <li>13 modulos detallados en tarjetas con colores por categoria</li>
+                    <li>Caracteristicas transversales: multi-tenant, diseño responsive, modelo de datos, API REST</li>
+                    <li>Diseño responsive con 3 breakpoints, paleta verde acorde a la marca</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 11: BACKUP Y RESTAURACION LOCAL -->
+        <div class="card">
+            <h2>Fase 11 — Backup y Restauracion Local</h2>
+            <p style="font-size:0.9rem;color:#555;margin-bottom:1rem;">Respaldo y restauracion de datos y multimedia desde el navegador, con ambito multi-tenant.</p>
+
+            <div class="phase">
+                <div class="phase-title">Backend — Endpoints de respaldo</div>
+                <table>
+                    <thead><tr><th>Endpoint</th><th>Metodo</th><th>Descripcion</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="code">/api/backup/data/</span></td><td>GET</td><td>Descarga JSON con pacientes, turnos, pagos, trabajos, multimedia, configuracion y datos del consultorio/odontologo segun ambito del usuario autenticado</td></tr>
+                        <tr><td><span class="code">/api/backup/media/</span></td><td>GET</td><td>Descarga ZIP con todos los archivos multimedia del usuario (fotos y videos)</td></tr>
+                        <tr><td><span class="code">/api/backup/full/</span></td><td>GET</td><td>Descarga ZIP que contiene <span class="code">backup_data.json</span> (datos) + carpeta <span class="code">media/</span> con todos los archivos multimedia. Respaldo completo en un solo archivo.</td></tr>
+                        <tr><td><span class="code">/api/backup/restore/</span></td><td>POST</td><td>Acepta .json (solo datos) o .zip (datos + multimedia). Restaura pacientes, turnos, pagos, trabajos, multimedia y configuracion. No sobreescribe pacientes existentes (skip por legacy_number). Recalcula relaciones via <span class="code">patient_map</span>.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Funcion auxiliar <span class="code">_restore_backup_data()</span></div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>Pacientes:</strong> Crea si no existe con ese <span class="code">legacy_number</span>, omite si ya existe. Construye <span class="code">patient_map</span> (old_id → new_id) para preservar relaciones.</li>
+                    <li><strong>Turnos:</strong> Crea mapeando <span class="code">patient_id</span> antiguo al nuevo via <span class="code">patient_map</span>.</li>
+                    <li><strong>Pagos:</strong> Crea mapeando paciente antiguo → nuevo.</li>
+                    <li><strong>Trabajos:</strong> Crea mapeando paciente antiguo → nuevo.</li>
+                    <li><strong>Multimedia:</strong> Crea registros mapeando paciente. Si viene con ZIP, copia archivos fisicos a <span class="code">uploads/media/</span> con nombre unico (<span class="code">uuid_original</span>) para evitar colisiones.</li>
+                    <li><strong>Configuracion:</strong> Crea solo si no hay configuracion previa para ese odontologo.</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Frontend — BackupView</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Boton <strong>"Respaldo"</strong> en el sidebar con icono <span class="code">Download</span> (entre Presupuesto y Setup).</li>
+                    <li>Tres tarjetas de descarga: Datos (.json), Multimedia (.zip), Completo (.zip), cada una con indicador de progreso y fecha/hora de ultimo respaldo.</li>
+                    <li>Seccion <strong>"Restaurar desde backup"</strong> con selector de archivo que acepta .json y .zip, haciendo fetch POST con token al backend.</li>
+                    <li>Panel de resultados con estadisticas detalladas: pacientes creados/omitidos, turnos, pagos, trabajos, multimedia, configuracion.</li>
+                    <li>Manejo de estados: loading, mensajes de exito/error, cierre del panel de resultados.</li>
+                    <li>Comando de voz <strong>"Ir a respaldo"</strong> registrado en viewMap y en la tabla de comandos de Setup.</li>
+                    <li>CSS dedicado: <span class="code">.backup-grid</span>, <span class="code">.backup-card</span>, <span class="code">.restore-section</span>, <span class="code">.file-drop-zone</span>, <span class="code">.restore-stats</span>.</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Reglas de restauracion</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>Multi-tenant:</strong> Los datos se restauran siempre scoped al consultorio/odontologo autenticado (según nivel de acceso).</li>
+                    <li><strong>No duplicacion:</strong> Pacientes con <span class="code">legacy_number</span> existente se omiten (no se sobreescriben).</li>
+                    <li><strong>Preservacion de relaciones:</strong> <span class="code">patient_map</span> mapea IDs viejos a nuevos para que turnos, pagos, trabajos y multimedia apunten al paciente correcto.</li>
+                    <li><strong>Multimedia en ZIP:</strong> Los archivos se copian con nombre <span class="code">uuid_original</span> y se actualiza la URL en el registro. Si viene solo JSON (sin ZIP), solo se restaura metadata.</li>
+                    <li><strong>Scoring:</strong> Se devuelve un resumen con la cantidad de registros creados/omitidos por cada entidad.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 12: RECORDATORIO DE TURNOS VIA WEBHOOK -->
+        <div class="card">
+            <h2>Fase 12 — Recordatorio Automatico de Turnos via Webhook</h2>
+            <p style="font-size:0.9rem;color:#555;margin-bottom:1rem;">Envio de recordatorios SMS/Email configurable con confirmacion/cancelacion via callback.</p>
+
+            <div class="phase">
+                <div class="phase-title">Backend — Campos en Configuracion</div>
+                <table>
+                    <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+                    <tbody>
+                        <tr><td>recordatorio_activo</td><td>Boolean</td><td>Master toggle</td></tr>
+                        <tr><td>recordatorio_canal</td><td>String(10)</td><td>"sms" o "email"</td></tr>
+                        <tr><td>recordatorio_webhook_url</td><td>String(500)</td><td>URL del webhook externo</td></tr>
+                        <tr><td>recordatorio_webhook_secret</td><td>String(200)</td><td>Token para verificar origen del callback</td></tr>
+                        <tr><td>recordatorio_anticipacion_hs</td><td>Integer</td><td>24, 48 o 72 horas antes del turno</td></tr>
+                        <tr><td>recordatorio_permitir_domingos</td><td>Boolean</td><td>Permite turnos los domingos</td></tr>
+                        <tr><td>recordatorio_mensaje_sms</td><td>Text</td><td>Plantilla con variables {fecha} {hora} {paciente} {consultorio}</td></tr>
+                        <tr><td>recordatorio_mensaje_email</td><td>Text</td><td>Plantilla para email</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Modelo ReminderLog</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Registra cada recordatorio enviado: appointment_id, patient_id, canal, destinatario, estado (pending/sent/confirmed/cancelled)</li>
+                    <li>Almacena webhook_request y webhook_response para trazabilidad</li>
+                    <li>created_at y responded_at para tracking temporal</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Endpoints nuevos</div>
+                <table>
+                    <thead><tr><th>Endpoint</th><th>Descripcion</th></tr></thead>
+                    <tbody>
+                        <tr><td>POST /api/webhook/reminder/callback/</td><td>Recibe callback del servicio externo con reminder_id, estado y secret</td></tr>
+                        <tr><td>GET /api/webhook/reminder/log/</td><td>Lista ultimos 50 recordatorios enviados</td></tr>
+                        <tr><td>POST /api/webhook/reminder/test/</td><td>Envia payload de prueba al webhook configurado</td></tr>
+                        <tr><td>GET /api/reminders/process/</td><td>Procesa turnos proximos segun anticipacion y envia webhooks (para tarea programada)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Validacion de domingos</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><span class="code">validate_appointment()</span> rechaza turnos en domingo a menos que recordatorio_permitir_domingos este activo</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Frontend — SetupView</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Nuevo panel "Recordatorio de turnos" en Setup con toggle activar/desactivar</li>
+                    <li>Selector de canal (SMS/Email), URL del webhook, secreto opcional</li>
+                    <li>Selector de anticipacion (24/48/72 hs), toggle permitir domingos</li>
+                    <li>Textareas de plantilla SMS y Email con hint de variables</li>
+                    <li>Botones "Guardar configuracion" y "Probar webhook"</li>
+                    <li>Tabla de ultimos recordatorios enviados con estados coloridos</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 13: DETECCION MOVIL -->
+        <div class="card">
+            <h2>Fase 13 — Deteccion de Dispositivo Movil y Optimizacion</h2>
+            <p style="font-size:0.9rem;color:#555;margin-bottom:1rem;">Desactivacion de backup en mobile y ajustes visuales.</p>
+
+            <div class="phase">
+                <div class="phase-title">Hook useIsMobile</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Detecta dispositivos con <span class="code">matchMedia("(max-width: 860px)")</span> + <span class="code">pointer: coarse</span></li>
+                    <li>Se actualiza reactivamente al redimensionar</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Comportamiento en mobile</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Sidebar: boton "Respaldo" oculto completamente (<span class="code">{!isMobile && ...}</span>)</li>
+                    <li>BackupView: muestra mensaje "solo disponible en computadoras de escritorio"</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">CSS Responsive adicional</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>.backup-grid → 1 columna en mobile</li>
+                    <li>.restore-card → apilado vertical, centrado</li>
+                    <li>.restore-stats → grid de 2 columnas</li>
+                    <li>.setup-reminder-actions → botones a ancho completo</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 14: MUTUALES -->
+        <div class="card">
+            <h2>Fase 14 — Tabla Mutuales y Campos en Pacientes</h2>
+            <p style="font-size:0.9rem;color:#555;margin-bottom:1rem;">Nueva tabla Mutuales con CRUD y campos mutual + grupo familiar en pacientes.</p>
+
+            <div class="phase">
+                <div class="phase-title">Modelo Mutual</div>
+                <table>
+                    <thead><tr><th>Campo</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+                    <tbody>
+                        <tr><td>numero_id</td><td>Integer</td><td>Automatico (maximo existente + 1)</td></tr>
+                        <tr><td>numero_mutual</td><td>String(40)</td><td>Numero externo de la mutual (opcional)</td></tr>
+                        <tr><td>nombre</td><td>String(120)</td><td>Nombre de la mutual</td></tr>
+                        <tr><td>tipo</td><td>String(40)</td><td>Tipo de mutual</td></tr>
+                        <tr><td>direccion</td><td>String(120)</td><td>Direccion</td></tr>
+                        <tr><td>telefono</td><td>String(40)</td><td>Telefono</td></tr>
+                        <tr><td>correo</td><td>String(120)</td><td>Correo electronico</td></tr>
+                        <tr><td>activo</td><td>Boolean</td><td>Flag de actividad</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">FK mutual_id en Patient</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Nuevo campo <span class="code">mutual_id</span> (FK nullable) en Patient</li>
+                    <li><span class="code">patient_json</span> serializa mutual_id + mutual_name</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Frontend</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Mutuales agregado a la tabla de tablas (nivel 1, CRUD completo via endpoint /api/mutuales/)</li>
+                    <li>Campo "Mutual" con dropdown en el formulario de paciente (carga mutuales activas del odontologo)</li>
+                    <li>Campo "Grupo fam." con selector Si/No en el formulario de paciente</li>
+                    <li>Labels agregadas para numero_id, numero_mutual, tipo, correo</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 15: AUDITORIA Y SOFT DELETE -->
+        <div class="card">
+            <h2>Fase 15 — Auditoria de Cambios (ChangeLog) y Soft Delete</h2>
+            <p style="font-size:0.9rem;color:#555;margin-bottom:1rem;">Registro de estado anterior en cada modificacion y eliminacion logica (no fisica).</p>
+
+            <div class="phase">
+                <div class="phase-title">Campos de tracking agregados</div>
+                <table>
+                    <thead><tr><th>Tabla</th><th>fecha_modificacion</th><th>modificado (NO/SI)</th><th>borrado (NO/SI)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Patient</td><td>✅</td><td>✅</td><td>✅</td></tr>
+                        <tr><td>Appointment</td><td>✅</td><td>✅</td><td>✅</td></tr>
+                        <tr><td>Payment</td><td>✅</td><td>✅</td><td>✅</td></tr>
+                        <tr><td>Treatment</td><td>✅</td><td>✅</td><td>✅</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Modelo ChangeLog</div>
+                <table>
+                    <thead><tr><th>Campo</th><th>Descripcion</th></tr></thead>
+                    <tbody>
+                        <tr><td>consultorio_id / odontologo_id</td><td>Scope multi-tenant</td></tr>
+                        <tr><td>table_name</td><td>Tabla modificada (patients, appointments, payments, treatments)</td></tr>
+                        <tr><td>record_id</td><td>ID del registro modificado/eliminado</td></tr>
+                        <tr><td>action</td><td>"modified" o "deleted"</td></tr>
+                        <tr><td>previous_state</td><td>JSON completo del estado anterior del registro</td></tr>
+                        <tr><td>created_at</td><td>Fecha y hora del cambio</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Comportamiento CRUD</div>
+                <table>
+                    <thead><tr><th>Accion</th><th>Comportamiento</th></tr></thead>
+                    <tbody>
+                        <tr><td>PUT (modificar)</td><td>Guarda estado previo en ChangeLog, aplica cambios, setea fecha_modificacion=now y modificado="SI"</td></tr>
+                        <tr><td>DELETE (eliminar)</td><td>Guarda estado actual en ChangeLog con action="deleted", setea borrado="SI" (soft delete)</td></tr>
+                        <tr><td>GET (listar)</td><td>Filtra automaticamente borrado != "SI" — los registros eliminados no aparecen</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Endpoints CRUD de Treatments</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Se agregaron los endpoints REST faltantes para <span class="code">/api/treatments/</span> (GET list, POST, PUT, DELETE)</li>
+                    <li>Antes solo existian las funciones helper (validate_treatment, apply_treatment, treatment_json) sin las rutas</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Funciones helper nuevas</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><span class="code">record_state_json(instance)</span> — serializa el estado actual de un registro a JSON usando su serializer existente</li>
+                    <li><span class="code">save_change_log(instance, action, user)</span> — crea un ChangeLog con el estado previo antes de modificar/eliminar</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- RESUMEN FINAL -->
+        <div class="card">
+            <h2>Resumen General</h2>
+            <div class="summary">
+                <h3>Arquitectura completa implementada</h3>
+                <ul>
+                    <li><strong>Multi-tenant:</strong> Consultorios y odontologos con datos aislados, referencias correlativas, login en 2 pasos</li>
+                    <li><strong>Branding:</strong> Logo de consultorio personalizable, nombre del odontologo en topbar, reloj en tiempo real</li>
+                    <li><strong>UI Profesional:</strong> Paleta verde pastel, tipografia Inter, subtle layering, bordes rgba, sombras sutiles</li>
+                    <li><strong>16 secciones:</strong> Pacientes, Turnos, Pagos, Trabajos, Tablas, Reportes, Estadistica, Multimedia, Presupuesto, Setup, Respaldo, Mutuales</li>
+                    <li><strong>Multimedia:</strong> Fotos y videos con camara en tiempo real, carousel en Trabajos</li>
+                    <li><strong>Responsive:</strong> 3 breakpoints + deteccion mobile con desactivacion de backup</li>
+                    <li><strong>Backend:</strong> Flask + SQLAlchemy + SQLite, endpoints REST con autenticacion por token</li>
+                    <li><strong>Frontend:</strong> React + Vite, sin dependencias externas de UI, iconos lucide-react</li>
+                    <li><strong>CRUD completo:</strong> Todas las tablas con alta, baja, edicion y proteccion por nivel</li>
+                    <li><strong>Configuracion:</strong> Tabla para datos del consultorio/odontologo en pantalla y reportes</li>
+                    <li><strong>Comandos de voz:</strong> Navegacion y busqueda por voz con Web Speech API, activable desde Setup</li>
+                    <li><strong>Numero automatico:</strong> El numero de paciente se genera solo al crear uno nuevo</li>
+                    <li><strong>Identidad visual:</strong> Logo corporativo con diente y cruz, integrado en topbar y favicon</li>
+                    <li><strong>Infografia:</strong> Documento visual completo del sistema en <span class="code">infografia.html</span></li>
+                    <li><strong>Backup local:</strong> Descarga y restauracion de datos y multimedia via navegador con ambito multi-tenant</li>
+                    <li><strong>Recordatorios:</strong> Envio automatico de SMS/Email via webhook con confirmacion/cancelacion</li>
+                    <li><strong>Mutuales:</strong> Tabla CRUD + campo mutual y grupo familiar en pacientes</li>
+                    <li><strong>Auditoria:</strong> ChangeLog con estado anterior en cada modificacion, soft delete con borrado logico</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SESIÓN: 27 Mayo 2026 — Router multi-app con DispatcherMiddleware -->
+        <div class="session">
+            <div class="session-header">
+                <span>🌐 Router central main.py para PythonAnywhere</span>
+                <span class="session-date">27 Mayo 2026</span>
+            </div>
+            <div class="session-body">
+                <div class="exchange">
+                    <div class="question">❓ Usuario: "Como modifico otros/main.py para que corra odonto y otras aplicaciones? La idea está en otros/idea.md"</div>
+                    <div class="answer">
+                        <strong>Implementación:</strong>
+                        <ul>
+                            <li><strong>main.py</strong> reescrito como router central usando <code>werkzeug.middleware.dispatcher.DispatcherMiddleware</code></li>
+                            <li><strong>Estructura de rutas:</strong>
+                                <ul>
+                                    <li><code>/</code> → Home con selector de apps (tarjetas estilizadas)</li>
+                                    <li><code>/odonto/*</code> → ODONTO completo (API + frontend build)</li>
+                                    <li><code>/mante/*</code> → Mantenimiento (placeholder)</li>
+                                    <li><code>/dashboard</code> → Dashboard (placeholder)</li>
+                                </ul>
+                            </li>
+                            <li><strong>Assets del frontend:</strong> Se sirven desde el router en <code>/assets/</code> y <code>/logo.png</code> para que el build de Vite (que usa rutas absolutas) funcione aunque ODONTO esté montado bajo <code>/odonto</code></li>
+                            <li><strong>DispatcherMiddleware:</strong> Al recibir <code>/odonto/api/presupuestos/</code>, quita el prefijo <code>/odonto</code> y pasa <code>/api/presupuestos/</code> a la app de ODONTO</li>
+                            <li><strong>Entry point local:</strong> <code>python otros/main.py</code> inicia en puerto 5000</li>
+                            <li><strong>Entry point PA:</strong> WSGI apunta a <code>main.py:application</code></li>
+                            <li><strong>Manejo de errores:</strong> Si ODONTO falla al cargar, se muestra mensaje de error en <code>/odonto</code></li>
+                        </ul>
+                        <strong>Comando de prueba:</strong>
+                        <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; .\venv\Scripts\Activate.ps1; python otros\main.py</code>
+                        <br><br>
+                        <strong>Nota:</strong> El frontend build de Vite usa rutas absolutas (<code>/assets/...</code>). Para que funcione bajo <code>/odonto</code> sin depender del router, habría que rebuildear con <code>base: '/odonto/'</code> en vite.config.js. Por ahora el router ya sirve esos assets, así que funciona igual.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SESIÓN: 27 Mayo 2026 — Deploy a PythonAnywhere, SSL, DNS -->
+        <div class="session">
+            <div class="session-header">
+                <span>🌐 Deploy PythonAnywhere — SSL, DNS, db.create_all()</span>
+                <span class="session-date">27 Mayo 2026</span>
+            </div>
+            <div class="session-body">
+                <div class="exchange">
+                    <div class="question">❓ Usuario: Pregunta si el router con DispatcherMiddleware funciona correctamente</div>
+                    <div class="answer">
+                        <strong>Problema:</strong> El router funciona para servir el frontend, pero el build actual de Vite tiene <code>VITE_API_URL=http://127.0.0.1:5000/api</code> (absoluta), que bypassea el dispatcher. Las llamadas API van directo al router en <code>/api/...</code> → 404.<br>
+                        <strong>Solución:</strong> Rebuildear el frontend con <code>VITE_API_URL=/odonto/api</code> (relativa) para que las llamadas pasen por el dispatcher. Se recomendó usar WSGI directo a app.py en vez del router por simplicidad.
+                    </div>
+                </div>
+                <div class="exchange">
+                    <div class="question">❓ Usuario: "ahora tengo /home/oaf/sistemas/odonto/backend/app.py en backend y frontend/dist/ en frontend, que me aconsejas?"</div>
+                    <div class="answer">
+                        <strong>Decisión:</strong> No usar el router. WSGI directo a <code>app.py:create_app()</code> que ya sirve el frontend desde <code>../frontend/dist/</code> automáticamente.
+                    </div>
+                </div>
+                <div class="exchange">
+                    <div class="question">❓ Usuario: Da la URL real: <code>www.odontodigital-ar.com</code></div>
+                    <div class="answer">
+                        <strong>Frontend rebuild:</strong> <code>$env:VITE_API_URL="https://www.odontodigital-ar.com/api"; npm run build</code> — build exitoso.
+                    </div>
+                </div>
+                <div class="exchange">
+                    <div class="question">❓ Usuario: "NetworkError when attempting to fetch resource" al registrar consultorio</div>
+                    <div class="answer">
+                        <strong>Diagnóstico con curl:</strong> El servidor responde pero el certificado SSL es para <code>*.pythonanywhere.com</code>, no para <code>www.odontodigital-ar.com</code>. El navegador bloquea el fetch por SSL inválido → <code>NetworkError</code>.
+                    </div>
+                </div>
+                <div class="exchange">
+                    <div class="question">❓ Usuario: Error al crear certificado Let's Encrypt: "Your domain is malformed or not pointed at PythonAnywhere"</div>
+                    <div class="answer">
+                        <strong>Causa raíz:</strong> El DNS de <code>www.odontodigital-ar.com</code> no tiene un CNAME apuntando a <code>webapp-1.pythonanywhere.com</code>. Sin DNS correcto, Let's Encrypt no puede verificar el dominio.<br>
+                        <strong>Solución:</strong> Agregar registro CNAME <code>www → webapp-1.pythonanywhere.com</code> o registro A <code>www → 35.173.69.207</code> en el panel DNS del proveedor del dominio.
+                    </div>
+                </div>
+                <div class="exchange">
+                    <div class="question">❓ Usuario: Reporta que el registro de Consultorio no guarda en DB</div>
+                    <div class="answer">
+                        <strong>Problema encontrado:</strong> <code>db.create_all()</code> estaba dentro de un comando Flask CLI (<code>@app.cli.command("init-db")</code>) que nunca se ejecuta en PythonAnywhere. Las tablas nunca se creaban.<br>
+                        <strong>Solución:</strong> Se movió <code>db.create_all()</code> al final de <code>create_app()</code> con <code>with app.app_context():</code>, y se agregó <code>os.makedirs("instance", exist_ok=True)</code> para asegurar que el directorio de la DB exista.
+                    </div>
+                </div>
+                <div class="exchange">
+                    <div class="question">❓ Usuario: No puede crear certificados manuales</div>
+                    <div class="answer">
+                        <strong>Respuesta:</strong> Para certificados manuales se necesita primero el DNS apuntando a PA. Sin DNS → Let's Encrypt no puede verificar. Se recomendó crear una web app temporal con subdominio <code>*.pythonanywhere.com</code> para pruebas inmediatas.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SESIÓN: 28 Mayo 2026 — Fix login crash y deploy PythonAnywhere -->
+        <div class="card">
+            <h2>28 Mayo 2026 — Fix login crash (401 reload) + Failed to fetch</h2>
+
+            <div class="phase">
+                <div class="phase-title">Bug original: login exitoso → vuelve al login</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Al loguear odontologo exitosamente, <code>apiFetch()</code> llamaba a <code>window.location.reload()</code> ante cualquier 401</li>
+                    <li>El reload destruía todo el estado React y limpiaba el token de <code>localStorage</code>, forzando un regreso inmediato al login</li>
+                    <li>Síntoma: "cargamos Consultorio bien, Odontologo bien, cuando debemos ingresar despues del login del odontologo se cierra y vuelve al login"</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Fix aplicado</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>En <code>frontend/src/main.jsx</code> → <code>apiFetch()</code>: reemplazado <code>window.location.reload()</code> por <code>window.dispatchEvent(new CustomEvent("odonto-auth-expired"))</code></li>
+                    <li>En App component: agregado <code>useEffect</code> listener que llama a <code>setUser(null)</code> al recibir <code>"odonto-auth-expired"</code></li>
+                    <li>Resultado: React maneja el estado UI sin recargar la página ni perder el estado interno</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Rebuild frontend para PythonAnywhere</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Primer build: <code>$env:VITE_API_URL="http://127.0.0.1:5000/api"</code> (por defecto, no sirve en PA)</li>
+                    <li>Segundo build: <code>$env:VITE_API_URL="https://www.odontodigital-ar.com/api"; npm run build</code></li>
+                    <li>Archivos generados en <code>frontend/dist/</code>: <code>index-BaY6MaU-.js</code>, <code>index-C4leVvfj.css</code>, <code>index.html</code>, <code>logo.png</code></li>
+                    <li>Built verificado: contiene <code>te="https://www.odontodigital-ar.com/api"</code></li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Diagnóstico "Failed to fetch" en login</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>El usuario reporta "Failed to fetch cuando quiero ingresar al consultorio" luego del fix</li>
+                    <li>User dice: "www.odontodigital-ar.com funciona, no hay conflictos, el error es de software"</li>
+                    <li>Endpoints verificados contra PA:</li>
+                    <ul>
+                        <li><code>GET /api/health/</code> → 200 <code>{"status":"ok"}</code></li>
+                        <li><code>POST /api/auth/verify-clinic/</code> → devuelve datos del consultorio correctamente</li>
+                        <li><code>POST /api/auth/login/</code> → responde con validación (esperado)</li>
+                    </ul>
+                    <li>Causa probable: el build nuevo de <code>frontend/dist/</code> aún no se subió a PythonAnywhere (corre versión anterior con <code>127.0.0.1:5000</code>)</li>
+                    <li>El fix (custom event) está en el código fuente pero no en el build desplegado</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FASE 16: MEJORAS EN LOGIN -->
+        <div class="card">
+            <h2>Fase 16 — Mejoras en Pantallas de Login (30 Mayo 2026)</h2>
+            <p style="font-size:0.9rem;color:#555;margin-bottom:1rem;">Información contextual en las 4 esquinas de las ventanas de ingreso (Consultorio, Odontólogo y formularios de registro).</p>
+
+            <div class="phase">
+                <div class="phase-title">Nuevo componente LoginShell (shared wrapper)</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Creado en <span class="code">frontend/src/main.jsx</span> como wrapper compartido para todas las vistas de login</li>
+                    <li>Reemplaza el <span class="code">div.login-shell</span> duplicado en ClinicStep, UserStep, RegisterClinicView y RegisterDentistView</li>
+                    <li>Elimina la duplicación del reloj (ahora centralizado en LoginShell)</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Esquina inferior derecha — Contacto</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Icono <span class="code">Mail</span> (lucide-react) + texto "contacto@odontodigital-ar.com"</li>
+                    <li>Estilo sutil con color de la marca verde</li>
+                    <li>Visible en las 4 pantallas de login (ClinicStep, UserStep, RegisterClinicView, RegisterDentistView)</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Esquina superior derecha — Ubicación + Fecha/Hora</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>Geolocalización:</strong> API gratuita <span class="code">ipapi.co/json/</span> detecta ciudad y país por IP</li>
+                    <li><strong>Reloj:</strong> actualización cada segundo con <span class="code">setInterval</span>, formato DD/MM/AAAA HH:MM:SS</li>
+                    <li>Icono <span class="code">MapPin</span> antes de la ubicación, separador "<span class="code">|</span>" entre ubicación y hora</li>
+                    <li>Tipografia tabular-nums para evitar saltos visuales en los dígitos</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Esquina superior izquierda — Clima</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><strong>API:</strong> <span class="code">open-meteo.com</span> gratuita, sin API key, usando lat/lon de ipapi.co</li>
+                    <li>Muestra temperatura + descripción del estado del cielo (ej: "22°C Parcialmente nublado")</li>
+                    <li>Mapeo de códigos WMO a texto en español (11 códigos: Despejado, Nublado, Lluvia, Tormenta, etc.)</li>
+                    <li>Icono <span class="code">Cloud</span> (lucide-react) con color de la marca</li>
+                    <li>Si no hay datos (API no responde o ubicación no disponible), la esquina permanece vacía sin errores visibles</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">Esquina inferior izquierda — Ayuda</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li>Botón con icono <span class="code">HelpCircle</span> + texto "Ayuda"</li>
+                    <li>Al hacer clic abre un <strong>modal</strong> con manual de usuario completo</li>
+                    <li>Modal con overlay semitransparente, animación fadeIn, max-width 680px, scroll interno</li>
+                    <li>Contenido del manual: 15 secciones cubriendo todos los módulos (Ingreso, Pacientes, Turnos, Pagos, Trabajos/Odontograma, Tablas CRUD, Reportes, Estadística, Multimedia, Presupuesto, Respaldo, Mutuales, Setup/Voz, Multi-Consultorio, Atajos, Contacto)</li>
+                    <li>Botón <span class="code">X</span> para cerrar, también se cierra haciendo clic fuera del modal</li>
+                </ul>
+            </div>
+
+            <div class="phase">
+                <div class="phase-title">CSS agregado (styles.css)</div>
+                <ul style="padding-left:1.2rem;font-size:0.85rem;">
+                    <li><span class="code">.login-corner</span> + <span class="code">.login-top-left/right/bottom-left/right</span> — posicionamiento absoluto en las 4 esquinas</li>
+                    <li><span class="code">.login-location-clock</span> — flex row con gap, icono, ubicación, separador y hora</li>
+                    <li><span class="code">.login-weather</span> — flex row con icono Cloud y texto climático</li>
+                    <li><span class="code">.login-help-btn</span> — botón con hover effect verde sutil</li>
+                    <li><span class="code">.login-contact</span> — flex row con icono Mail y email</li>
+                    <li><span class="code">.help-overlay / .help-modal / .help-header / .help-body / .help-close</span> — modal de ayuda con animación</li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="footer">Documento generado automaticamente — ODONTO — Mayo 2026 — Sesiones deploy PA, SSL, db.create_all(), DNS, fix login crash, Fase 16 mejoras login</p>
+    </div>
+</body>
+</html>
